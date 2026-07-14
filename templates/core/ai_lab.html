@@ -1,0 +1,453 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Lab - SignBridge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="mb-10">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-2">AI training Lab</h1>
+        <p class="text-gray-500 text-lg">Teach SignBridge new hand gestures by recording your landmarks.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Recording Area -->
+        <div class="lg:col-span-2">
+            <div class="glass-card overflow-hidden shadow-2xl relative">
+                <video id="recordVideo" autoplay playsinline muted class="w-full h-full object-cover bg-black aspect-video"></video>
+                <canvas id="recordCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-black/50 backdrop-blur-md p-4 rounded-3xl border border-white/20">
+                    <input type="text" id="labelInput" placeholder="Enter Label (e.g. YES)" class="px-6 py-3 rounded-2xl bg-white/10 text-white placeholder-white/40 border border-white/20 outline-none focus:ring-2 focus:ring-[#40E0D0] transition-all">
+                    <button id="recordBtn" class="bg-red-500 hover:bg-red-600 text-white px-8 py-3 rounded-2xl font-bold transition-all flex items-center gap-2">
+                        <div class="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+                        Start Recording
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-8 grid grid-cols-4 gap-4" id="statsContainer">
+                <div class="glass-card p-4 text-center">
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">FPS</span>
+                    <span id="fpsVal" class="text-2xl font-bold text-[#40E0D0]">0</span>
+                </div>
+                <div class="glass-card p-4 text-center">
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Samples</span>
+                    <span id="sampleVal" class="text-2xl font-bold text-gray-800">0</span>
+                </div>
+                <div class="glass-card p-4 text-center">
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Labels</span>
+                    <span id="labelCountVal" class="text-2xl font-bold text-gray-800">0</span>
+                </div>
+                <div class="glass-card p-4 text-center">
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Status</span>
+                    <span id="statusVal" class="text-sm font-bold text-gray-500">READY</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Sidebar -->
+        <div class="space-y-6">
+            <div class="glass-card p-6 shadow-xl h-full">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Current Dataset</h3>
+                <div class="max-h-[400px] overflow-y-auto space-y-2 mb-6" id="labelList">
+                    <!-- Labels will appear here -->
+                    <p class="text-gray-400 text-sm italic text-center py-8">No data collected yet.</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <button id="trainBtn" class="w-full btn-primary py-4 rounded-2xl font-bold shadow-lg shadow-[#40E0D0]/30 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Train Model (TF.js)
+                    </button>
+                    <p id="trainHint" class="text-xs text-center text-gray-500 mt-2">Add at least 2 different gestures to train.</p>
+                    <div class="p-3 bg-[#40E0D0]/10 border border-[#40E0D0]/20 rounded-xl text-xs text-gray-600 mt-2">
+                        <span class="font-bold text-gray-800">Tip:</span> Record a gesture with the label <code class="bg-[#40E0D0]/20 px-1 rounded font-bold">NEUTRAL</code> or <code class="bg-[#40E0D0]/20 px-1 rounded font-bold">REST</code> (hand relaxed or away) so the model knows when you aren't actively signing.
+                    </div>
+                    
+                    <!-- Training Progress & Custom Results Card -->
+                    <div id="trainingCard" class="hidden mt-6 border-t border-gray-100 pt-6 space-y-4">
+                        <div id="trainingProgressState" class="space-y-3">
+                            <div class="flex justify-between items-center text-sm font-semibold text-gray-700">
+                                <span>Training Progress</span>
+                                <span id="trainProgressPct" class="text-[#40E0D0]">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                                <div id="trainProgressBar" class="bg-[#40E0D0] h-full w-0 transition-all duration-200"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="bg-gray-50 p-2 rounded-lg text-center border border-gray-100">
+                                    <span class="text-gray-400 block uppercase font-bold text-[9px] tracking-wider mb-0.5">Epoch</span>
+                                    <span id="trainEpochVal" class="font-bold text-gray-700">0 / 50</span>
+                                </div>
+                                <div class="bg-gray-50 p-2 rounded-lg text-center border border-gray-100">
+                                    <span class="text-gray-400 block uppercase font-bold text-[9px] tracking-wider mb-0.5">Loss</span>
+                                    <span id="trainLossVal" class="font-bold text-gray-700">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="trainingSuccessState" class="hidden space-y-4 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-emerald-500/20">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-emerald-950 text-sm">Model Trained Successfully!</h4>
+                                    <p class="text-[11px] text-emerald-700">Saved to local browser storage.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-1.5">
+                                <label class="block text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Trained Hand Signs (in Dataset)</label>
+                                <div id="trainedSignsList" class="flex flex-wrap gap-1.5 font-bold">
+                                    <!-- Dynamic labels -->
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-1.5">
+                                <label for="customMessageInput" class="block text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Custom Success Message</label>
+                                <input type="text" id="customMessageInput" placeholder="Enter custom message..." class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white border border-emerald-200 text-emerald-900 placeholder-emerald-300 outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-medium">
+                            </div>
+                            
+                            <div class="bg-white/60 p-3 rounded-xl border border-emerald-100/50">
+                                <span class="block text-[9px] uppercase tracking-wider font-bold text-emerald-600 mb-0.5">Live Status Preview</span>
+                                <p id="customSuccessDisplay" class="text-xs italic text-emerald-800 font-semibold"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="exportBtn" class="w-full bg-gray-100 text-gray-600 py-4 rounded-2xl font-bold hover:bg-gray-200 transition-colors">
+                        Export JSON
+                    </button>
+                    <button id="clearBtn" class="w-full text-red-400 text-sm font-semibold hover:text-red-500 transition-colors mt-4 font-bold">
+                        Clear All Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs" crossorigin="anonymous"></script>
+
+<script>
+    const video = document.getElementById('recordVideo');
+    const canvas = document.getElementById('recordCanvas');
+    const ctx = canvas.getContext('2d');
+    const recordBtn = document.getElementById('recordBtn');
+    const labelInput = document.getElementById('labelInput');
+    const trainBtn = document.getElementById('trainBtn');
+    
+    let hands;
+    let dataset = [];
+    let isRecording = false;
+    let currentLandmarks = null;
+
+    // FPS Counter variables
+    let lastFrameTime = performance.now();
+    let frameCount = 0;
+    let fps = 0;
+
+    // Normalizes 21 3D landmarks relative to wrist (point 0) and scales them
+    function normalizeLandmarks(landmarks) {
+        const wrist = landmarks[0];
+        // Translate relative to wrist (wrist becomes 0,0,0)
+        const translated = landmarks.map(l => ({
+            x: l.x - wrist.x,
+            y: l.y - wrist.y,
+            z: l.z - wrist.z
+        }));
+        
+        // Find maximum Euclidean distance from wrist to normalize scale
+        let maxDist = 0;
+        for (const l of translated) {
+            const dist = Math.sqrt(l.x * l.x + l.y * l.y + l.z * l.z);
+            if (dist > maxDist) maxDist = dist;
+        }
+        if (maxDist === 0) maxDist = 1;
+        
+        // Scale and flatten into a 63-element array
+        return translated.flatMap(l => [l.x / maxDist, l.y / maxDist, l.z / maxDist]);
+    }
+
+    async function setupAI() {
+        hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.7,
+            minTrackingConfidence: 0.7
+        });
+        hands.onResults(onResults);
+
+        const camera = new Camera(video, {
+            onFrame: async () => {
+                await hands.send({image: video});
+            },
+            width: 640,
+            height: 480
+        });
+        camera.start();
+    }
+
+    function onResults(results) {
+        // Calculate FPS
+        const now = performance.now();
+        frameCount++;
+        if (now - lastFrameTime >= 1000) {
+            fps = Math.round((frameCount * 1000) / (now - lastFrameTime));
+            document.getElementById('fpsVal').innerText = fps;
+            frameCount = 0;
+            lastFrameTime = now;
+        }
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.save();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+            const landmarks = results.multiHandLandmarks[0];
+            drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {color: '#40E0D0', lineWidth: 5});
+            drawLandmarks(ctx, landmarks, {color: '#FFD700', lineWidth: 2, radius: 4});
+            currentLandmarks = landmarks;
+
+            if (isRecording) {
+                // Normalize and flatten landmarks into 63 values
+                const normalized = normalizeLandmarks(landmarks);
+                dataset.push({
+                    label: labelInput.value.toUpperCase() || 'UNKNOWN',
+                    data: normalized
+                });
+                updateStats();
+            }
+        } else {
+            currentLandmarks = null;
+        }
+        ctx.restore();
+    }
+
+    recordBtn.onclick = () => {
+        if (!labelInput.value) {
+            alert("Please enter a label for this gesture first!");
+            return;
+        }
+        isRecording = !isRecording;
+        recordBtn.innerHTML = isRecording ? 
+            '<div class="w-3 h-3 bg-white rounded-full"></div> Stop Recording' : 
+            '<div class="w-3 h-3 bg-white rounded-full animate-pulse"></div> Start Recording';
+        recordBtn.classList.toggle('bg-red-500');
+        recordBtn.classList.toggle('bg-gray-800');
+        
+        if (!isRecording) {
+            updateLabelList();
+        }
+    };
+
+    function updateStats() {
+        const labels = [...new Set(dataset.map(d => d.label))];
+        document.getElementById('sampleVal').innerText = dataset.length;
+        document.getElementById('statusVal').innerText = isRecording ? "RECORDING" : "READY";
+        
+        const isReady = dataset.length >= 50 && labels.length >= 2;
+        trainBtn.disabled = !isReady;
+        
+        const hint = document.getElementById('trainHint');
+        if (labels.length < 2) {
+            hint.innerText = "Need at least 2 different gestures to train.";
+            hint.classList.add('text-red-400');
+        } else if (dataset.length < 50) {
+            hint.innerText = "Need at least 50 samples in total.";
+            hint.classList.add('text-amber-500');
+        } else {
+            hint.innerText = "Ready to train!";
+            hint.classList.remove('text-red-400', 'text-amber-500');
+            hint.classList.add('text-green-500');
+        }
+    }
+
+    function updateLabelList() {
+        const labels = [...new Set(dataset.map(d => d.label))];
+        const list = document.getElementById('labelList');
+        list.innerHTML = labels.map(l => `
+            <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <span class="font-bold text-gray-700">${l}</span>
+                <span class="text-xs bg-[#40E0D0]/20 text-[#40E0D0] px-2 py-1 rounded-lg font-bold">
+                    ${dataset.filter(d => d.label === l).length} samples
+                </span>
+            </div>
+        `).join('');
+        document.getElementById('labelCountVal').innerText = labels.length;
+    }
+
+    // --- Training Logic ---
+    trainBtn.onclick = async () => {
+        const labels = [...new Set(dataset.map(d => d.label))];
+        
+        if (labels.length < 2) {
+            alert("You need at least 2 different gestures (e.g. 'HELLO' and 'YES') to train the model!");
+            return;
+        }
+
+        const trainingCard = document.getElementById('trainingCard');
+        const trainingProgressState = document.getElementById('trainingProgressState');
+        const trainingSuccessState = document.getElementById('trainingSuccessState');
+        const trainProgressPct = document.getElementById('trainProgressPct');
+        const trainProgressBar = document.getElementById('trainProgressBar');
+        const trainEpochVal = document.getElementById('trainEpochVal');
+        const trainLossVal = document.getElementById('trainLossVal');
+        
+        // Show training card and reset progress state
+        trainingCard.classList.remove('hidden');
+        trainingProgressState.classList.remove('hidden');
+        trainingSuccessState.classList.add('hidden');
+        trainProgressPct.innerText = '0%';
+        trainProgressBar.style.width = '0%';
+        trainEpochVal.innerText = '0 / 50';
+        trainLossVal.innerText = '-';
+
+        trainBtn.innerText = "Training...";
+        trainBtn.disabled = true;
+        const labelMap = Object.fromEntries(labels.map((l, i) => [l, i]));
+        
+        const xs = tf.tensor2d(dataset.map(d => d.data));
+        const ys = tf.oneHot(tf.tensor1d(dataset.map(d => d.label).map(l => labelMap[l]), 'int32'), labels.length);
+        
+        const model = tf.sequential();
+        model.add(tf.layers.dense({units: 64, activation: 'relu', inputShape: [63]}));
+        model.add(tf.layers.dropout({rate: 0.2}));
+        model.add(tf.layers.dense({units: 32, activation: 'relu'}));
+        model.add(tf.layers.dense({units: labels.length, activation: 'softmax'}));
+        
+        model.compile({
+            optimizer: tf.train.adam(),
+            loss: 'categoricalCrossentropy',
+            metrics: ['accuracy']
+        });
+        
+        await model.fit(xs, ys, {
+            epochs: 50,
+            callbacks: {
+                onEpochEnd: (epoch, logs) => {
+                    const epochNum = epoch + 1;
+                    const pct = Math.round((epochNum / 50) * 100);
+                    console.log(`Epoch ${epochNum}: loss = ${logs.loss.toFixed(4)}`);
+                    
+                    document.getElementById('statusVal').innerText = `TRAINING: ${pct}%`;
+                    trainProgressPct.innerText = `${pct}%`;
+                    trainProgressBar.style.width = `${pct}%`;
+                    trainEpochVal.innerText = `${epochNum} / 50`;
+                    trainLossVal.innerText = logs.loss.toFixed(4);
+                }
+            }
+        });
+        
+        // Dispose tensors immediately after fit to prevent GPU memory leaks
+        xs.dispose();
+        ys.dispose();
+        
+        document.getElementById('statusVal').innerText = "DONE";
+        trainBtn.innerText = "Train Model (TF.js)";
+        trainBtn.disabled = false;
+        
+        // Save model to browser indexingDB
+        await model.save('indexeddb://signbridge-model');
+        localStorage.setItem('signbridge-labels', JSON.stringify(labels));
+
+        // Calculate centroids and max cluster distances for each gesture
+        const centroids = {};
+        const maxDistances = {};
+        labels.forEach(label => {
+            const classSamples = dataset.filter(d => d.label === label).map(d => d.data);
+            if (classSamples.length > 0) {
+                const numFeatures = classSamples[0].length;
+                const centroid = new Array(numFeatures).fill(0);
+                
+                // Calculate average (mean) landmark coordinates
+                classSamples.forEach(sample => {
+                    for (let i = 0; i < numFeatures; i++) {
+                        centroid[i] += sample[i];
+                    }
+                });
+                for (let i = 0; i < numFeatures; i++) {
+                    centroid[i] /= classSamples.length;
+                }
+                centroids[label] = centroid;
+
+                // Find maximum distance of any sample from the centroid
+                let maxD = 0;
+                classSamples.forEach(sample => {
+                    let dist = 0;
+                    for (let i = 0; i < numFeatures; i++) {
+                        dist += Math.pow(sample[i] - centroid[i], 2);
+                    }
+                    dist = Math.sqrt(dist);
+                    if (dist > maxD) maxD = dist;
+                });
+                maxDistances[label] = maxD;
+            }
+        });
+        localStorage.setItem('signbridge-centroids', JSON.stringify(centroids));
+        localStorage.setItem('signbridge-max-distances', JSON.stringify(maxDistances));
+
+        // Transition training progress to success card state
+        trainingProgressState.classList.add('hidden');
+        trainingSuccessState.classList.remove('hidden');
+        
+        // Display what kind of words are related to hand sign in the data
+        const trainedSignsList = document.getElementById('trainedSignsList');
+        trainedSignsList.innerHTML = labels.map(l => `
+            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-xl border border-emerald-200">
+                ${l}
+            </span>
+        `).join('');
+        
+        // Custom message logic
+        const customMessageInput = document.getElementById('customMessageInput');
+        const customSuccessDisplay = document.getElementById('customSuccessDisplay');
+        const defaultMsg = `Custom model active! Recognized words: ${labels.filter(l => l !== 'NEUTRAL' && l !== 'REST').join(', ') || labels.join(', ')}`;
+        
+        customMessageInput.value = defaultMsg;
+        customSuccessDisplay.innerText = defaultMsg;
+        localStorage.setItem('signbridge-custom-message', defaultMsg);
+        
+        customMessageInput.oninput = () => {
+            const val = customMessageInput.value.trim() || defaultMsg;
+            customSuccessDisplay.innerText = val;
+            localStorage.setItem('signbridge-custom-message', val);
+        };
+    };
+
+    // Clean dataset event listener
+    document.getElementById('clearBtn').onclick = () => {
+        if (confirm("Are you sure you want to clear the entire dataset?")) {
+            dataset = [];
+            updateStats();
+            updateLabelList();
+            document.getElementById('trainingCard').classList.add('hidden');
+        }
+    };
+
+    // Export dataset event listener
+    document.getElementById('exportBtn').onclick = () => {
+        if (dataset.length === 0) {
+            alert("No data collected yet to export!");
+            return;
+        }
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataset, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `signbridge_dataset_${Date.now()}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    };
+
+    setupAI();
+</script>
+{% endblock %}

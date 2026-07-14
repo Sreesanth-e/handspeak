@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+
+{% block title %}Meeting Room - SignBridge{% endblock %}
+
+{% block extra_head %}
+<!-- MediaPipe & TensorFlow.js -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs" crossorigin="anonymous"></script>
+<style>
+    .video-container {
+        aspect-ratio: 16/9;
+        background: #111;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        position: relative;
+    }
+    .status-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(4px);
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: flex;
+        items-center;
+        gap: 0.5rem;
+    }
+    .pulse {
+        width: 8px;
+        height: 8px;
+        background: #40E0D0;
+        border-radius: 50%;
+        animation: pulse-animation 2s infinite;
+    }
+    @keyframes pulse-animation {
+        0% { box-shadow: 0 0 0 0px rgba(64, 224, 208, 0.7); }
+        100% { box-shadow: 0 0 0 10px rgba(64, 224, 208, 0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Meeting: <span class="text-[#40E0D0] font-mono">{{ meeting_id }}</span></h1>
+            <p class="text-gray-500">Connected as {{ user.username }}</p>
+        </div>
+        <div class="flex gap-4">
+            <button class="p-3 bg-red-50 text-red-500 rounded-2xl hover:bg-red-100 transition-colors" title="End Call">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.27c1.12.45 2.33.69 3.58.69a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.24 2.46.69 3.58a1 1 0 01-.27 1.11l-2.2 2.2z" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Remote Video -->
+        <div class="video-container shadow-2xl">
+            <div class="status-badge">
+                <div class="pulse"></div>
+                Remote Participant
+            </div>
+            <div class="w-full h-full flex items-center justify-center text-gray-600 bg-gray-900">
+                <div class="text-center">
+                    <svg class="w-20 h-20 mx-auto mb-4 opacity-20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" /></svg>
+                    <p class="text-sm font-medium">Waiting for participant...</p>
+                </div>
+            </div>
+            <!-- Video element for remote stream -->
+            <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+        </div>
+
+        <!-- Local Video with AI Overlay -->
+        <div class="video-container shadow-2xl border-4 border-[#40E0D0]/20">
+            <div class="status-badge">
+                <div class="pulse bg-yellow-400"></div>
+                You (AI Tracking)
+            </div>
+            <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <canvas id="aiCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        </div>
+    </div>
+
+    <!-- Translation Panel -->
+    <div class="mt-12 glass-card p-8 border-b-8 border-[#40E0D0] shadow-2xl">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="bg-[#40E0D0] text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">Live Translation</div>
+            <div id="aiStatus" class="text-gray-400 text-sm italic">Initializing AI model...</div>
+        </div>
+        <div class="bg-gray-900/5 p-8 rounded-2xl min-h-[120px] flex items-center justify-center">
+            <p id="translatedText" class="text-4xl font-bold text-gray-800 tracking-tight text-center">
+                <span class="text-gray-300 animate-pulse">Waiting for gesture...</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const meetingId = "{{ meeting.meeting_id }}";
+    const localVideo = document.getElementById('localVideo');
+    const remoteVideo = document.getElementById('remoteVideo');
+    const aiCanvas = document.getElementById('aiCanvas');
+    const canvasCtx = aiCanvas.getContext('2d');
+    const translatedText = document.getElementById('translatedText');
+    const aiStatus = document.getElementById('aiStatus');
+
+    let localStream;
+    let peerConnection;
+    let signalingWebsocket;
+
+    const config = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+    };
+
+    // --- MediaPipe Hands Setup ---
+    const hands = new Hands({
+        locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+        }
+    });
+
+    hands.setOptions({
+        maxNumHands: 1,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.7,
+        minTrackingConfidence: 0.7
+    });
+
+    hands.onResults(onResults);
+
+    // Normalizes 21 3D landmarks relative to wrist (point 0) and scales them
+    function normalizeLandmarks(landmarks) {
+        const wrist = landmarks[0];
+        // Translate relative to wrist (wrist becomes 0,0,0)
+        const translated = landmarks.map(l => ({
+            x: l.x - wrist.x,
+            y: l.y - wrist.y,
+            z: l.z - wrist.z
+        }));
+        
+        // Find maximum Euclidean distance from wrist to normalize scale
+        let maxDist = 0;
+        for (const l of translated) {
+            const dist = Math.sqrt(l.x * l.x + l.y * l.y + l.z * l.z);
+            if (dist > maxDist) maxDist = dist;
+        }
+        if (maxDist === 0) maxDist = 1;
+        
+        // Scale and flatten into a 63-element array
+        return translated.flatMap(l => [l.x / maxDist, l.y / maxDist, l.z / maxDist]);
+    }
+
+    // Prediction smoothing and auto-clear setup
+    const predictionWindow = [];
+    const WINDOW_SIZE = 10; // Number of frames to look back (~300ms)
+    let noHandTimeout = null;
+
+    function onResults(results) {
+        // Resize canvas to match video
+        aiCanvas.width = localVideo.videoWidth;
+        aiCanvas.height = localVideo.videoHeight;
+
+        canvasCtx.save();
+        canvasCtx.clearRect(0, 0, aiCanvas.width, aiCanvas.height);
+        
+        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+            aiStatus.innerText = "Tracking hand...";
+            
+            // Clear the auto-clear timeout if a hand is detected
+            if (noHandTimeout) {
+                clearTimeout(noHandTimeout);
+                noHandTimeout = null;
+            }
+            
+            for (const landmarks of results.multiHandLandmarks) {
+                drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {color: '#40E0D0', lineWidth: 5});
+                drawLandmarks(canvasCtx, landmarks, {color: '#FFD700', lineWidth: 2, radius: 4});
+            }
+            
+            // Only perform gesture detection on the primary hand
+            detectGesture(results.multiHandLandmarks[0]);
+        } else {
+            aiStatus.innerText = "No hands detected.";
+            
+            // If no hands are visible, wait 1.2s before reverting the display
+            if (!noHandTimeout) {
+                noHandTimeout = setTimeout(() => {
+                    updateTranslation("");
+                }, 1200);
+            }
+        }
+        canvasCtx.restore();
+    }
+
+    // --- AI Model Management ---
+    let trainedModel;
+    let modelLabels = [];
+    let centroids = {};
+    let maxDistances = {};
+
+    async function loadModel() {
+        try {
+            trainedModel = await tf.loadLayersModel('indexeddb://signbridge-model');
+            modelLabels = JSON.parse(localStorage.getItem('signbridge-labels') || '[]');
+            centroids = JSON.parse(localStorage.getItem('signbridge-centroids') || '{}');
+            maxDistances = JSON.parse(localStorage.getItem('signbridge-max-distances') || '{}');
+            
+            // Load custom message from localStorage or fallback to default
+            const customMessage = localStorage.getItem('signbridge-custom-message') || "Custom model loaded!";
+            aiStatus.innerText = customMessage;
+            console.log("Model loaded from IndexDB");
+        } catch (e) {
+            aiStatus.innerText = "No custom model found. Using basic detection.";
+            console.log("No custom model found, using basic logic");
+        }
+    }
+
+    let lastPrediction = "";
+    async function detectGesture(landmarks) {
+        if (trainedModel && modelLabels.length > 0) {
+            // Normalize input landmarks
+            const normalized = normalizeLandmarks(landmarks);
+            
+            let finalLabel = "NEUTRAL";
+            
+            // Prevent memory leaks by cleaning up intermediate tensors
+            tf.tidy(() => {
+                const input = tf.tensor2d([normalized]);
+                const prediction = trainedModel.predict(input);
+                const classId = prediction.argMax(-1).dataSync()[0];
+                const confidence = prediction.dataSync()[classId];
+                
+                const predictedLabel = modelLabels[classId];
+                
+                // 1. Distance-based Outlier Check (detects if hand shape is too far from training samples)
+                const centroid = centroids[predictedLabel];
+                const maxD = maxDistances[predictedLabel];
+                let isOutlier = false;
+                
+                if (centroid && maxD !== undefined) {
+                    let dist = 0;
+                    for (let i = 0; i < normalized.length; i++) {
+                        dist += Math.pow(normalized[i] - centroid[i], 2);
+                    }
+                    dist = Math.sqrt(dist);
+                    
+                    // Radius-based threshold (1.6x training maximum with a baseline floor of 0.40)
+                    const threshold = Math.max(maxD * 1.6, 0.40);
+                    if (dist > threshold) {
+                        isOutlier = true;
+                    }
+                }
+                
+                // If it's not an outlier and confidence is high, use the predicted label
+                if (!isOutlier && confidence > 0.82) {
+                    finalLabel = predictedLabel;
+                }
+            });
+            
+            // 2. Sliding window smoothing to prevent flickering
+            predictionWindow.push(finalLabel);
+            if (predictionWindow.length > WINDOW_SIZE) {
+                predictionWindow.shift();
+            }
+            
+            // Count labels in the window
+            const counts = {};
+            predictionWindow.forEach(label => {
+                counts[label] = (counts[label] || 0) + 1;
+            });
+            
+            let mostFrequentLabel = "NEUTRAL";
+            let maxCount = 0;
+            for (const label in counts) {
+                if (counts[label] > maxCount) {
+                    maxCount = counts[label];
+                    mostFrequentLabel = label;
+                }
+            }
+            
+            // Update translation only when there's at least 70% consensus in the sliding window
+            if (maxCount >= WINDOW_SIZE * 0.7) {
+                updateTranslation(mostFrequentLabel);
+            }
+        } else {
+            // Basic Logic (Phase 4 fallback)
+            if (landmarks[8].y < 0.3) {
+                updateTranslation("HELLO");
+            } else if (landmarks[4].x > 0.8) {
+                 updateTranslation("MY NAME IS...");
+            } else {
+                 updateTranslation(""); // Clear if no basic gesture matches
+            }
+        }
+    }
+
+    function updateTranslation(text) {
+        // Map rest/neutral labels to empty string
+        const isNeutral = (text === "NEUTRAL" || text === "REST" || text === "NONE" || text === "");
+        const displayVal = isNeutral 
+            ? '<span class="text-gray-300 animate-pulse">Waiting for gesture...</span>' 
+            : text;
+
+        const syncText = isNeutral ? "" : text;
+        const currentSyncText = (lastPrediction === "NEUTRAL" || lastPrediction === "REST" || lastPrediction === "NONE" || lastPrediction === "") ? "" : lastPrediction;
+
+        if (lastPrediction !== text) {
+            translatedText.innerHTML = displayVal;
+            lastPrediction = text;
+            
+            // Sync translation to other peer via WebSocket
+            if (syncText !== currentSyncText && signalingWebsocket && signalingWebsocket.readyState === WebSocket.OPEN) {
+                signalingWebsocket.send(jsonStr({
+                    type: 'translation',
+                    text: syncText
+                }));
+            }
+        }
+    }
+
+    // --- Signaling & WebRTC ---
+    function initializeSignaling() {
+        const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        signalingWebsocket = new WebSocket(`${protocol}://${window.location.host}/ws/meeting/${meetingId}/`);
+
+        signalingWebsocket.onmessage = async (e) => {
+            const data = JSON.parse(e.data);
+            
+            if (data.type === 'offer') {
+                await handleOffer(data.offer);
+            } else if (data.type === 'answer') {
+                await handleAnswer(data.answer);
+            } else if (data.type === 'ice-candidate') {
+                await handleIceCandidate(data.candidate);
+            } else if (data.type === 'translation') {
+                const displayVal = (data.text === "") 
+                    ? '<span class="text-gray-300 animate-pulse">Waiting for gesture...</span>' 
+                    : data.text;
+                document.getElementById('translatedText').innerHTML = displayVal;
+                document.getElementById('aiStatus').innerText = data.text ? "Remote translating..." : "Remote waiting...";
+            }
+        };
+    }
+
+    async function startCall() {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        localVideo.srcObject = localStream;
+
+        // Initialize MediaPipe Camera Utils
+        const cameraRenderer = new Camera(localVideo, {
+            onFrame: async () => {
+                await hands.send({image: localVideo});
+            },
+            width: 640,
+            height: 480
+        });
+        cameraRenderer.start();
+
+        await loadModel();
+        initializeSignaling();
+        createPeerConnection();
+
+        // Add local tracks to peer connection
+        localStream.getTracks().forEach(track => {
+            peerConnection.addTrack(track, localStream);
+        });
+
+        // The first person to join won't have anyone to call yet.
+        // We'll create an offer when the signaling is ready.
+        setTimeout(async () => {
+             const offer = await peerConnection.createOffer();
+             await peerConnection.setLocalDescription(offer);
+             signalingWebsocket.send(jsonStr({ type: 'offer', offer: offer }));
+        }, 1000);
+    }
+
+    function createPeerConnection() {
+        peerConnection = new RTCPeerConnection(config);
+
+        peerConnection.onicecandidate = (event) => {
+            if (event.candidate) {
+                signalingWebsocket.send(jsonStr({
+                    type: 'ice-candidate',
+                    candidate: event.candidate
+                }));
+            }
+        };
+
+        peerConnection.ontrack = (event) => {
+            remoteVideo.srcObject = event.streams[0];
+            remoteVideo.classList.remove('hidden');
+            remoteVideo.previousElementSibling.classList.add('hidden'); // hide placeholder
+        };
+    }
+
+    async function handleOffer(offer) {
+        if (!peerConnection) createPeerConnection();
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+        
+        // Add local stream if not already added
+        if (localStream) {
+            localStream.getTracks().forEach(track => {
+                if (!peerConnection.getSenders().find(s => s.track === track)) {
+                    peerConnection.addTrack(track, localStream);
+                }
+            });
+        }
+
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+        signalingWebsocket.send(jsonStr({ type: 'answer', answer: answer }));
+    }
+
+    async function handleAnswer(answer) {
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+    }
+
+    async function handleIceCandidate(candidate) {
+        try {
+            await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (e) {
+            console.error("Error adding ice candidate", e);
+        }
+    }
+
+    function jsonStr(obj) { return JSON.stringify(obj); }
+
+    // Start everything
+    startCall();
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}SignBridge - Connect without barriers{% endblock %}
+
+{% block content %}
+<div class="relative overflow-hidden bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-32">
+        <div class="text-center relative z-10">
+            <div class="inline-block px-4 py-2 bg-[#40E0D0]/10 text-[#40E0D0] rounded-full text-sm font-bold tracking-widest uppercase mb-6 animate-bounce">
+                AI-Powered Communication
+            </div>
+            <h1 class="text-6xl md:text-7xl font-extrabold text-gray-900 tracking-tight mb-8">
+                Break the Silence with <br/>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#40E0D0] to-[#FFD700]">SignBridge</span>
+            </h1>
+            <p class="max-w-2xl mx-auto text-xl text-gray-500 mb-12 leading-relaxed">
+                Experience real-time sign language translation during video calls. Empowering the Deaf and Hard-of-hearing community with deep learning.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <a href="{% url 'register' %}" class="btn-primary px-12 py-5 rounded-2xl font-bold text-xl shadow-2xl shadow-[#40E0D0]/40 transition-all hover:scale-105">
+                    Get Started Free
+                </a>
+                <a href="#features" class="flex items-center gap-2 font-bold text-gray-600 hover:text-gray-900 transition-colors">
+                    Learn how it works
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="2" /></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Abstract shapes for premium feel -->
+        <div class="absolute top-0 left-0 w-64 h-64 bg-[#40E0D0]/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-[#FFD700]/5 rounded-full blur-3xl translate-x-1/4 translate-y-1/4"></div>
+    </div>
+
+    <!-- Feature Section -->
+    <div id="features" class="bg-gray-50 py-24">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="glass-card p-10 bg-white shadow-xl hover:translate-y-[-10px] transition-all">
+                    <div class="w-14 h-14 bg-[#40E0D0]/10 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-[#40E0D0]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-width="2" /></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">WebRTC Video</h3>
+                    <p class="text-gray-500 leading-relaxed">Crystal clear, low-latency video and audio calls powered by WebRTC and Django Channels.</p>
+                </div>
+                
+                <div class="glass-card p-10 bg-white shadow-xl hover:translate-y-[-10px] transition-all">
+                    <div class="w-14 h-14 bg-[#FFD700]/10 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-[#FFD700]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-width="2" /></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">On-Device AI</h3>
+                    <p class="text-gray-500 leading-relaxed">Privacy-first translation. All processing happens in your browser using MediaPipe and TF.js.</p>
+                </div>
+
+                <div class="glass-card p-10 bg-white shadow-xl hover:translate-y-[-10px] transition-all">
+                    <div class="w-14 h-14 bg-[#40E0D0]/10 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-[#40E0D0]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" stroke-width="2" /></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Custom Training</h3>
+                    <p class="text-gray-500 leading-relaxed">Teach SignBridge your unique signs. Personalize your experience with our built-in AI Lab.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

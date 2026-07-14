@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Meeting History - SignBridge{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Meeting History</h1>
+    
+    <div class="space-y-12">
+        <section>
+            <h2 class="text-xl font-bold text-gray-700 mb-4">Meetings You Hosted</h2>
+            <div class="glass-card overflow-hidden shadow-xl">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Meeting ID</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Date</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Participants</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for meeting in created_meetings %}
+                        <tr>
+                            <td class="px-6 py-4 font-mono font-bold">{{ meeting.meeting_id }}</td>
+                            <td class="px-6 py-4 text-gray-500">{{ meeting.created_at|date:"D, d M Y" }}</td>
+                            <td class="px-6 py-4 text-gray-500">{{ meeting.participants.count }} users</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="p-8 text-center text-gray-400">No hosted meetings.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold text-gray-700 mb-4">Meetings You Joined</h2>
+            <div class="glass-card overflow-hidden shadow-xl">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Meeting ID</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Date</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Host</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for meeting in joined_meetings %}
+                        <tr>
+                            <td class="px-6 py-4 font-mono font-bold">{{ meeting.meeting_id }}</td>
+                            <td class="px-6 py-4 text-gray-500">{{ meeting.created_at|date:"D, d M Y" }}</td>
+                            <td class="px-6 py-4 text-gray-500">{{ meeting.creator.username }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="p-8 text-center text-gray-400">No joined meetings.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SignBridge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="mb-10 animate-fade-in">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Hello, {{ user.username }}!</h1>
+        <p class="text-gray-500 text-lg">What would you like to do today?</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Create Meeting -->
+        <div class="glass-card p-8 group hover:bg-white transition-all cursor-pointer shadow-xl border-l-[6px] border-[#40E0D0]">
+            <div class="w-16 h-16 bg-[#40E0D0]/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <svg class="w-8 h-8 text-[#40E0D0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Create a Meeting</h3>
+            <p class="text-gray-500 mb-8 leading-relaxed">Start a new video call session. You'll get a unique ID and password to share with your participant.</p>
+            <form action="{% url 'create_meeting' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center btn-primary px-8 py-3 rounded-xl font-bold shadow-lg shadow-[#40E0D0]/30 transition-all w-full justify-center">
+                    Create Now
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Join Meeting -->
+        <div class="glass-card p-8 group hover:bg-white transition-all cursor-pointer shadow-xl border-l-[6px] border-[#FFD700]">
+            <div class="w-16 h-16 bg-[#FFD700]/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <svg class="w-8 h-8 text-[#FFD700]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Join a Meeting</h3>
+            <p class="text-gray-500 mb-8 leading-relaxed">Have a Meeting ID? Enter it here along with the password to join an existing session.</p>
+            <a href="{% url 'join_meeting' %}" class="inline-flex items-center btn-accent px-8 py-3 rounded-xl font-bold shadow-lg shadow-[#FFD700]/30 transition-all">
+                Join Meeting
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14" />
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent History Section -->
+    <div class="mt-16">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Recent Meetings</h2>
+            <a href="{% url 'meeting_history' %}" class="text-[#40E0D0] font-semibold hover:underline">View All</a>
+        </div>
+        <div class="glass-card overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Meeting ID</th>
+                        <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Duration</th>
+                        <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for meeting in user.created_meetings.all|dictsortreversed:"created_at"|slice:":5" %}
+                    <tr class="hover:bg-gray-50/50 transition-colors">
+                        <td class="px-6 py-4 font-medium text-gray-800">{{ meeting.meeting_id }}</td>
+                        <td class="px-6 py-4 text-gray-500">{{ meeting.created_at|date:"M d, Y" }}</td>
+                        <td class="px-6 py-4 text-gray-500">{{ meeting.duration }} mins</td>
+                        <td class="px-6 py-4">
+                            <a href="{% url 'meeting_room' meeting.meeting_id %}" class="text-[#40E0D0] font-semibold hover:text-[#36c0b3]">Enter</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="p-8 text-center text-gray-400">
+                            Wait, no history yet? Start your first meeting today!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes fade-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fade-in 0.8s ease-out forwards;
+    }
+</style>
+{% endblock %}
