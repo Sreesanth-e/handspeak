@@ -1,0 +1,15 @@
+com/handspeak/controller/GlobalControllerAdvice.class
+com/handspeak/entity/Meeting.class
+com/handspeak/controller/MeetingController.class
+com/handspeak/config/WebSocketConfig.class
+com/handspeak/dto/UserRegistrationDto.class
+com/handspeak/repository/MeetingRepository.class
+com/handspeak/controller/MainController.class
+com/handspeak/controller/SignalingHandler.class
+com/handspeak/service/UserService.class
+com/handspeak/config/EncoderConfig.class
+com/handspeak/entity/User.class
+com/handspeak/service/MeetingService.class
+com/handspeak/repository/UserRepository.class
+com/handspeak/HandspeakApplication.class
+com/handspeak/config/SecurityConfig.class

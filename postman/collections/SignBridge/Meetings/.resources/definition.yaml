@@ -1,0 +1,4 @@
+$kind: collection
+name: Meetings
+description: Meeting management endpoints - Create, Join, Room, History
+order: 3000

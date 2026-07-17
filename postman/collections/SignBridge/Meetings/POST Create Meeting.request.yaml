@@ -1,0 +1,58 @@
+$kind: http-request
+name: POST Create Meeting
+method: POST
+url: '{{baseUrl}}/meetings/create'
+order: 1000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: application/x-www-form-urlencoded
+body:
+  type: urlencoded
+  content:
+    - key: _csrf
+      value: '{{csrfToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.sendRequest(pm.environment.get('baseUrl') + '/login', function(err, res) {
+          if (!err) {
+              const html = res.text();
+              const csrfMatch = html.match(/name="_csrf"\s+value="([^"]+)"/);
+              if (csrfMatch) {
+                  pm.environment.set('csrfToken', csrfMatch[1]);
+              }
+          }
+      });
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", function () {
+          pm.expect(pm.response.code).to.equal(200);
+      });
+      pm.test("Meeting Ready page shown", function () {
+          pm.expect(pm.response.text()).to.include("Meeting Ready");
+      });
+      const body = pm.response.text();
+      // Extract meetingId from data-meeting-id attribute (8 uppercase alphanumeric chars)
+      const dataAttrMatch = body.match(/data-meeting-id="([A-Z0-9]{8})"/);
+      if (dataAttrMatch) {
+          pm.environment.set('meetingId', dataAttrMatch[1]);
+          console.log('Meeting ID captured: ' + dataAttrMatch[1]);
+      }
+      // Fallback: extract from room link href
+      const roomLinkMatch = body.match(/\/meetings\/room\/([A-Z0-9]{8})/);
+      if (roomLinkMatch) {
+          pm.environment.set('meetingId', roomLinkMatch[1]);
+      }
+      // Extract meeting password (8 uppercase alphanumeric chars in the password span)
+      const passwordMatch = body.match(/font-mono font-semibold[^>]*>([A-Z0-9]{8})<\/span>/);
+      if (passwordMatch) {
+          pm.environment.set('meetingPassword', passwordMatch[1]);
+          console.log('Meeting password captured: ' + passwordMatch[1]);
+      }
+      pm.test("Meeting ID was captured", function () {
+          pm.expect(pm.environment.get('meetingId')).to.not.be.empty;
+      });

@@ -1,0 +1,17 @@
+$kind: http-request
+name: GET Join Form
+method: GET
+url: '{{baseUrl}}/meetings/join'
+order: 2000
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Body contains Join", function () {
+          pm.expect(pm.response.text()).to.include("Join");
+      });

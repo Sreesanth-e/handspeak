@@ -1,0 +1,6 @@
+$kind: collection
+name: SignBridge
+description: Full collection for the SignBridge Spring Boot app (session-based auth)
+variables:
+  - key: baseUrl
+    value: 'http://localhost:8080'

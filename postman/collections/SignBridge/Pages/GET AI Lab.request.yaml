@@ -1,0 +1,18 @@
+$kind: http-request
+name: GET AI Lab
+method: GET
+url: '{{baseUrl}}/ai-lab'
+order: 3000
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Body contains AI Lab or SignBridge", function () {
+          const body = pm.response.text();
+          pm.expect(body.includes("AI Lab") || body.includes("SignBridge")).to.be.true;
+      });

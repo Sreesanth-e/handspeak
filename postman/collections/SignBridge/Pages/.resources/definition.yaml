@@ -1,0 +1,4 @@
+$kind: collection
+name: Pages
+description: Authenticated page endpoints - Dashboard, Profile, AI Lab
+order: 2000

@@ -1,0 +1,17 @@
+$kind: http-request
+name: GET Landing Page
+method: GET
+url: '{{baseUrl}}/'
+order: 1000
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Body contains SignBridge", function () {
+          pm.expect(pm.response.text()).to.include("SignBridge");
+      });

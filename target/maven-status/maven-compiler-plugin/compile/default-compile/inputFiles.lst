@@ -1,0 +1,15 @@
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/HandspeakApplication.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/config/EncoderConfig.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/config/SecurityConfig.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/config/WebSocketConfig.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/controller/GlobalControllerAdvice.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/controller/MainController.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/controller/MeetingController.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/controller/SignalingHandler.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/dto/UserRegistrationDto.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/entity/Meeting.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/entity/User.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/repository/MeetingRepository.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/repository/UserRepository.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/service/MeetingService.java
+/Users/Sreesanth/Sign_bridge/src/main/java/com/handspeak/service/UserService.java

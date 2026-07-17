@@ -1,0 +1,45 @@
+$kind: http-request
+name: POST Register
+method: POST
+url: '{{baseUrl}}/register'
+order: 3000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: application/x-www-form-urlencoded
+body:
+  type: urlencoded
+  content:
+    - key: username
+      value: '{{username}}'
+    - key: email
+      value: '{{email}}'
+    - key: password
+      value: '{{password}}'
+    - key: fullName
+      value: '{{fullName}}'
+    - key: _csrf
+      value: '{{csrfToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.sendRequest(pm.environment.get('baseUrl') + '/register', function(err, res) {
+          if (!err) {
+              const html = res.text();
+              const csrfMatch = html.match(/name="_csrf"\s+value="([^"]+)"/);
+              if (csrfMatch) {
+                  pm.environment.set('csrfToken', csrfMatch[1]);
+              }
+          }
+      });
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200 or 302", function () {
+          pm.expect(pm.response.code).to.be.oneOf([200, 302]);
+      });
+      pm.test("No error message in body", function () {
+          pm.expect(pm.response.text()).to.not.include("errorMessage");
+      });

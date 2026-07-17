@@ -1,0 +1,26 @@
+$kind: http-request
+name: GET Login Page
+method: GET
+url: '{{baseUrl}}/login'
+order: 2000
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const response = await pm.sendRequest(pm.environment.get('baseUrl') + '/login');
+      const html = response.text();
+      const csrfMatch = html.match(/name="_csrf"\s+value="([^"]+)"/);
+      if (csrfMatch) {
+          pm.environment.set('csrfToken', csrfMatch[1]);
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Body contains Login", function () {
+          pm.expect(pm.response.text()).to.include("Login");
+      });

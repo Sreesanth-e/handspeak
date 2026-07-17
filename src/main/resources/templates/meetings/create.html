@@ -1,0 +1,45 @@
+<div th:fragment="content" xmlns:th="http://www.thymeleaf.org">
+    <div class="max-w-2xl mx-auto mt-20 px-4">
+        <div class="glass-card p-10 shadow-2xl text-center">
+            <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Meeting Ready!</h2>
+            <p class="text-gray-500 mb-10">Share these credentials with your participant to start the call.</p>
+            
+            <div class="space-y-6">
+                <div class="p-6 bg-gray-50 rounded-2xl border border-dashed border-gray-300 relative group">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest block mb-2">Meeting ID</span>
+                    <span class="text-4xl font-mono font-bold text-gray-800 tracking-wider" th:text="${meeting.meetingId}">SB-XXXX</span>
+                    <button th:data-meeting-id="${meeting.meetingId}" onclick="copyToClipboard(this.getAttribute('data-meeting-id'))" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-[#40E0D0] transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-width="2" /></svg>
+                    </button>
+                </div>
+
+                <div class="p-6 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest block mb-2">Password</span>
+                    <span class="text-2xl font-mono font-semibold text-gray-800" th:text="${meeting.password}">PASSWORD</span>
+                </div>
+            </div>
+
+            <div class="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
+                <a th:href="@{'/meetings/room/' + ${meeting.meetingId}}" class="btn-primary px-10 py-4 rounded-xl font-bold shadow-lg shadow-[#40E0D0]/30">
+                    Enter Room
+                </a>
+                <a th:href="@{/dashboard}" class="bg-gray-100 text-gray-600 px-10 py-4 rounded-xl font-bold hover:bg-gray-200 transition-colors">
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Meeting ID copied to clipboard!');
+            });
+        }
+    </script>
+</div>
