@@ -84,13 +84,23 @@
                     
                     <!-- Training Progress Card -->
                     <div id="trainingCard" class="hidden mt-4 border-t border-[#262626] pt-4 space-y-3">
-                        <div id="trainingProgressState" class="space-y-2 font-mono text-xs">
+                        <div id="trainingProgressState" class="space-y-3 font-mono text-xs">
                             <div class="flex justify-between items-center text-gray-300">
                                 <span>Training Progress</span>
                                 <span id="trainProgressPct" class="text-[#14CD69] font-bold">0%</span>
                             </div>
                             <div class="w-full bg-[#121212] rounded-full h-2.5 overflow-hidden border border-[#333]">
                                 <div id="trainProgressBar" class="bg-[#14CD69] h-full w-0 transition-all duration-200"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="bg-[#121212] p-2 rounded-lg text-center border border-[#333]">
+                                    <span class="text-gray-400 block uppercase font-bold text-[9px] tracking-wider mb-0.5">Epoch</span>
+                                    <span id="trainEpochVal" class="font-bold text-[#14CD69]">0 / 50</span>
+                                </div>
+                                <div class="bg-[#121212] p-2 rounded-lg text-center border border-[#333]">
+                                    <span class="text-gray-400 block uppercase font-bold text-[9px] tracking-wider mb-0.5">Loss</span>
+                                    <span id="trainLossVal" class="font-bold text-[#EEE642]">-</span>
+                                </div>
                             </div>
                         </div>
                         
@@ -99,7 +109,21 @@
                                 <i data-lucide="check-circle" class="w-4 h-4"></i>
                                 <span>Model Trained Successfully!</span>
                             </div>
-                            <input type="text" id="customMessageInput" placeholder="Enter custom status message..." class="w-full px-3 py-2 text-xs rounded-lg bg-[#121212] border border-[#333] text-white placeholder-gray-500 outline-none">
+
+                            <div class="space-y-1">
+                                <span class="block text-[9px] uppercase font-bold text-gray-400">Trained Signs</span>
+                                <div id="trainedSignsList" class="flex flex-wrap gap-1 font-bold text-white"></div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <span class="block text-[9px] uppercase font-bold text-gray-400">Custom Status Message</span>
+                                <input type="text" id="customMessageInput" placeholder="Enter custom status message..." class="w-full px-3 py-2 text-xs rounded-lg bg-[#121212] border border-[#333] text-white placeholder-gray-500 outline-none focus:border-[#14CD69]">
+                            </div>
+
+                            <div class="bg-[#121212] p-2.5 rounded-lg border border-[#333]">
+                                <span class="block text-[9px] uppercase font-mono font-bold text-gray-400">Live Status Preview</span>
+                                <p id="customSuccessDisplay" class="text-xs italic text-[#14CD69] font-bold mt-0.5"></p>
+                            </div>
                         </div>
                     </div>
                     
@@ -335,11 +359,12 @@
                     const pct = Math.round((epochNum / 50) * 100);
                     console.log(`Epoch ${epochNum}: loss = ${logs.loss.toFixed(4)}`);
                     
-                    document.getElementById('statusVal').innerText = `TRAINING: ${pct}%`;
-                    trainProgressPct.innerText = `${pct}%`;
-                    trainProgressBar.style.width = `${pct}%`;
-                    trainEpochVal.innerText = `${epochNum} / 50`;
-                    trainLossVal.innerText = logs.loss.toFixed(4);
+                    const statusEl = document.getElementById('statusVal');
+                    if (statusEl) statusEl.innerText = `TRAINING: ${pct}%`;
+                    if (trainProgressPct) trainProgressPct.innerText = `${pct}%`;
+                    if (trainProgressBar) trainProgressBar.style.width = `${pct}%`;
+                    if (trainEpochVal) trainEpochVal.innerText = `${epochNum} / 50`;
+                    if (trainLossVal) trainLossVal.innerText = logs.loss.toFixed(4);
                 }
             }
         });
