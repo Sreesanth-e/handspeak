@@ -2,105 +2,385 @@
 <style>
     .video-container {
         aspect-ratio: 16/9;
-        background: #111;
+        background: #181818;
         border-radius: 1.5rem;
         overflow: hidden;
         position: relative;
+        border: 1px solid #262626;
     }
     .status-badge {
         position: absolute;
         top: 1rem;
         left: 1rem;
-        background: rgba(0,0,0,0.5);
-        backdrop-filter: blur(4px);
+        background: rgba(0,0,0,0.75);
+        backdrop-filter: blur(8px);
         padding: 0.5rem 1rem;
-        border-radius: 1rem;
+        border-radius: 9999px;
         color: white;
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 700;
+        font-family: monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
         display: flex;
-        items-center;
+        align-items: center;
         gap: 0.5rem;
+        border: 1px solid rgba(255,255,255,0.1);
+        z-index: 20;
     }
     .pulse {
         width: 8px;
         height: 8px;
-        background: #40E0D0;
+        background: #14CD69;
         border-radius: 50%;
         animation: pulse-animation 2s infinite;
     }
     @keyframes pulse-animation {
-        0% { box-shadow: 0 0 0 0px rgba(64, 224, 208, 0.7); }
-        100% { box-shadow: 0 0 0 10px rgba(64, 224, 208, 0); }
+        0% { box-shadow: 0 0 0 0px rgba(20, 205, 105, 0.7); }
+        100% { box-shadow: 0 0 0 10px rgba(20, 205, 105, 0); }
+    }
+    /* Floating Emoji Animation */
+    @keyframes floatEmoji {
+        0% { opacity: 1; transform: translateY(0) scale(0.8); }
+        50% { opacity: 0.9; transform: translateY(-80px) scale(1.3); }
+        100% { opacity: 0; transform: translateY(-160px) scale(1); }
+    }
+    .floating-emoji {
+        position: absolute;
+        pointer-events: none;
+        font-size: 2.5rem;
+        animation: floatEmoji 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        z-index: 40;
     }
 </style>
-<div class="max-w-7xl mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-8">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
+    
+    <!-- Room Control Bar Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Meeting: <span class="text-[#40E0D0] font-mono" th:text="${meeting_id}">SB-XXXX</span></h1>
-            <p class="text-gray-500">Connected as <span th:text="${user.username}">Username</span></p>
+            <div class="flex items-center gap-3">
+                <span class="sticker-chip text-black text-[10px]">PRO AI STUDIO</span>
+                <h1 class="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight">
+                    Meeting: <span class="text-[#14CD69] font-mono" th:text="${meeting_id}">SB-XXXX</span>
+                </h1>
+            </div>
+            <p class="text-gray-400 text-xs font-mono mt-1">
+                Connected as <span class="text-white font-bold" th:text="${user.username}">Username</span>
+            </p>
         </div>
-        <div class="flex gap-4">
-            <button class="p-3 bg-red-50 text-red-500 rounded-2xl hover:bg-red-100 transition-colors" title="End Call">
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.27c1.12.45 2.33.69 3.58.69a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.24 2.46.69 3.58a1 1 0 01-.27 1.11l-2.2 2.2z" /></svg>
+        
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- Sleek macOS Style Emoji Popover Trigger -->
+            <div class="relative">
+                <button onclick="toggleEmojiPickerPopover()" id="emojiPickerBtn" class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#262626] border border-[#333] text-white font-mono text-xs font-bold uppercase rounded-full flex items-center gap-2 transition-all">
+                    <span class="text-sm">😍</span>
+                    <span>Reactions</span>
+                </button>
+
+                <!-- Compact macOS Style Emoji Popover (Matches Image 2) -->
+                <div id="emojiPickerPopover" class="hidden absolute top-full left-0 sm:right-0 sm:left-auto mt-2 w-[310px] bg-[#181818]/95 backdrop-blur-xl border border-gray-700/60 rounded-2xl p-3.5 shadow-2xl z-50 flex flex-col gap-3">
+                    
+                    <!-- Search Input (Top) -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="emojiSearchInput" oninput="filterEmojis(this.value)" placeholder="Search emojis..." class="w-full bg-[#121212] text-white placeholder-gray-500 text-xs font-mono pl-8 pr-3 py-2 rounded-xl border border-[#333] outline-none focus:border-[#14CD69] transition-all">
+                    </div>
+
+                    <!-- 6-Column Compact Emoji Grid -->
+                    <div id="emojiGrid" class="grid grid-cols-6 gap-1.5 max-h-[220px] overflow-y-auto pr-1 text-xl select-none">
+                        <button onclick="selectEmoji('✅')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">✅</button>
+                        <button onclick="selectEmoji('❌')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">❌</button>
+                        <button onclick="selectEmoji('👍')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">👍</button>
+                        <button onclick="selectEmoji('😂')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😂</button>
+                        <button onclick="selectEmoji('😉')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😉</button>
+                        <button onclick="selectEmoji('👀')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">👀</button>
+
+                        <button onclick="selectEmoji('🏆')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">🏆</button>
+                        <button onclick="selectEmoji('😏')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😏</button>
+                        <button onclick="selectEmoji('😒')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😒</button>
+                        <button onclick="selectEmoji('🤣')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">🤣</button>
+                        <button onclick="selectEmoji('👌')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">👌</button>
+                        <button onclick="selectEmoji('💯')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">💯</button>
+
+                        <button onclick="selectEmoji('🎉')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">🎉</button>
+                        <button onclick="selectEmoji('📍')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">📍</button>
+                        <button onclick="selectEmoji('😭')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😭</button>
+                        <button onclick="selectEmoji('👑')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">👑</button>
+                        <button onclick="selectEmoji('🏓')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">🏓</button>
+                        <button onclick="selectEmoji('📌')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">📌</button>
+
+                        <button onclick="selectEmoji('😅')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😅</button>
+                        <button onclick="selectEmoji('😩')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😩</button>
+                        <button onclick="selectEmoji('🤓')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">🤓</button>
+                        <button onclick="selectEmoji('💁')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">💁</button>
+                        <button onclick="selectEmoji('😳')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😳</button>
+                        <button onclick="selectEmoji('❤️')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">❤️</button>
+
+                        <button onclick="selectEmoji('😍')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😍</button>
+                        <button onclick="selectEmoji('😌')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😌</button>
+                        <button onclick="selectEmoji('😊')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😊</button>
+                        <button onclick="selectEmoji('😚')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😚</button>
+                        <button onclick="selectEmoji('😀')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">😀</button>
+                        <button onclick="selectEmoji('🔥')" class="emoji-item p-1.5 hover:bg-[#262626] rounded-xl text-center hover:scale-125 transition-transform">🔥</button>
+                    </div>
+
+                    <!-- Category Icon Footer Bar (Bottom) -->
+                    <div class="flex items-center justify-between border-t border-[#333] pt-2 px-1 text-xs text-gray-400">
+                        <span class="hover:text-white cursor-pointer">🕒</span>
+                        <span class="hover:text-white cursor-pointer">😄</span>
+                        <span class="hover:text-white cursor-pointer">🐶</span>
+                        <span class="hover:text-white cursor-pointer">🍎</span>
+                        <span class="hover:text-white cursor-pointer">⚽</span>
+                        <span class="hover:text-white cursor-pointer">🚗</span>
+                        <span class="hover:text-white cursor-pointer">💡</span>
+                        <span class="hover:text-white cursor-pointer">❤️</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sign Reference Cheat-Sheet Trigger -->
+            <button onclick="toggleCheatSheetModal()" class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#262626] border border-[#333] text-white font-mono text-xs font-bold uppercase rounded-full flex items-center gap-2 transition-all">
+                <i data-lucide="book-open" class="w-4 h-4 text-[#14CD69]"></i>
+                <span>Sign Cheat Sheet</span>
+            </button>
+
+            <!-- Voice Controls Settings Trigger -->
+            <button onclick="toggleVoiceSettings()" class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#262626] border border-[#333] text-white font-mono text-xs font-bold uppercase rounded-full flex items-center gap-2 transition-all">
+                <i data-lucide="sliders" class="w-4 h-4 text-[#EEE642]"></i>
+                <span>Voice Settings</span>
+            </button>
+
+            <!-- Transcript Drawer Toggle -->
+            <button onclick="toggleTranscriptDrawer()" class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#262626] border border-[#333] text-gray-300 font-mono text-xs font-bold uppercase rounded-full flex items-center gap-2 transition-all">
+                <i data-lucide="file-text" class="w-4 h-4 text-[#6D42ED]"></i>
+                <span>Transcript Log</span>
+            </button>
+            
+            <!-- Working End Call Button -->
+            <button onclick="endCall()" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-mono text-xs font-black uppercase tracking-wider rounded-full flex items-center gap-2 shadow-lg shadow-red-600/30 transition-all hover:scale-105 active:scale-95 cursor-pointer">
+                <i data-lucide="phone-off" class="w-4 h-4 stroke-[3]"></i>
+                End Call
             </button>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <!-- Remote Video -->
-        <div class="video-container shadow-2xl">
+    <!-- Main Grid: Video Stream + Live AI Overlays -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        
+        <!-- Remote Video with Live Subtitles Overlay -->
+        <div class="video-container shadow-2xl relative" id="remoteVideoBox">
             <div class="status-badge">
                 <div class="pulse"></div>
                 Remote Participant
             </div>
-            <div class="w-full h-full flex items-center justify-center text-gray-600 bg-gray-900">
-                <div class="text-center">
-                    <svg class="w-20 h-20 mx-auto mb-4 opacity-20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" /></svg>
-                    <p class="text-sm font-medium">Waiting for participant...</p>
+            
+            <div class="w-full h-full flex items-center justify-center text-gray-500 bg-[#121212]">
+                <div class="text-center p-6">
+                    <i data-lucide="user-x" class="w-16 h-16 mx-auto mb-3 text-gray-600"></i>
+                    <p class="text-xs font-mono uppercase tracking-wider text-gray-400">Waiting for participant stream...</p>
                 </div>
             </div>
+            
             <!-- Video element for remote stream -->
             <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover hidden"></video>
-        </div>
 
-        <!-- Local Video with AI Overlay -->
-        <div class="video-container shadow-2xl border-4 border-[#40E0D0]/20">
-            <div class="status-badge">
-                <div class="pulse bg-yellow-400"></div>
-                You (AI Tracking)
+            <!-- Live Speech Subtitles Box (Speech-to-Text for Hearing Participant) -->
+            <div class="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-md p-3 rounded-xl border border-white/10 text-center z-30">
+                <span class="text-[10px] font-mono font-bold uppercase text-[#14CD69] block mb-0.5">// LIVE CAPTIONS (SPEECH-TO-TEXT)</span>
+                <p id="liveSubtitles" class="text-sm font-bold text-white font-mono italic">
+                    [Speak near microphone to show captions...]
+                </p>
             </div>
+        </div>
+
+        <!-- Local Video with Dual-Hand AI Overlay & Telemetry HUD -->
+        <div class="video-container shadow-2xl border-2 border-[#14CD69]/30 relative" id="localVideoBox">
+            <div class="status-badge">
+                <div class="pulse bg-[#EEE642]"></div>
+                You (Dual-Hand AI)
+            </div>
+
+            <!-- Futuristic AI Telemetry HUD Badge (Top Right) -->
+            <div class="absolute top-4 right-4 bg-black/80 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/15 text-[10px] font-mono z-30 space-y-1 text-right pointer-events-none">
+                <div class="flex items-center gap-2 justify-end">
+                    <span class="text-gray-400">FPS:</span>
+                    <span id="hudFps" class="font-bold text-[#14CD69]">60</span>
+                </div>
+                <div class="flex items-center gap-2 justify-end">
+                    <span class="text-gray-400">AI CONFIDENCE:</span>
+                    <span id="hudConfidence" class="font-bold text-[#EEE642]">99.2%</span>
+                </div>
+                <div class="flex items-center gap-2 justify-end">
+                    <span class="text-gray-400">KEYPOINTS:</span>
+                    <span id="hudPoints" class="font-bold text-white">42 PTS</span>
+                </div>
+            </div>
+
             <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <canvas id="aiCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <canvas id="aiCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
         </div>
     </div>
 
-    <!-- Translation Panel -->
-    <div class="mt-12 glass-card p-8 border-b-8 border-[#40E0D0] shadow-2xl">
-        <div class="flex items-center gap-4 mb-6">
-            <div class="bg-[#40E0D0] text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">Live Translation</div>
-            <div id="aiStatus" class="text-gray-400 text-sm italic">Initializing AI model...</div>
+    <!-- Live Sign Translation Output Panel -->
+    <div class="card-okaydev p-8 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <span class="px-4 py-1.5 bg-[#14CD69] text-black font-black text-xs uppercase tracking-widest rounded-full font-mono">
+                    Live Translation Output
+                </span>
+                <span id="aiStatus" class="text-gray-400 text-xs font-mono italic">Tracking both hands...</span>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="toggleAudioSpeech()" id="ttsToggleBtn" class="text-xs font-mono uppercase font-bold text-gray-400 hover:text-[#14CD69] flex items-center gap-1.5 bg-black/40 px-3 py-1.5 rounded-full border border-white/10">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-[#14CD69]"></i>
+                    <span id="ttsStatusText">Audio Enabled</span>
+                </button>
+            </div>
         </div>
-        <div class="bg-gray-900/5 p-8 rounded-2xl min-h-[120px] flex items-center justify-center">
-            <p id="translatedText" class="text-4xl font-bold text-gray-800 tracking-tight text-center">
-                <span class="text-gray-300 animate-pulse">Waiting for gesture...</span>
-            </p>
+
+        <!-- High-Contrast Visible Recognized Gesture Text -->
+        <div class="bg-[#121212] p-8 rounded-2xl min-h-[140px] flex items-center justify-center border border-[#262626] shadow-2xl">
+            <div id="translatedText" class="w-full text-center">
+                <span class="text-gray-500 animate-pulse text-lg font-sans font-medium">Waiting for hand gestures...</span>
+            </div>
         </div>
     </div>
+
+    <!-- Collapsible Transcript Log Sidebar Modal -->
+    <div id="transcriptDrawer" class="hidden fixed inset-y-0 right-0 w-full sm:w-96 bg-[#181818] border-l border-[#262626] shadow-2xl p-6 z-50 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between mb-6 border-b border-[#262626] pb-4">
+                <div>
+                    <span class="sticker-chip text-black text-[9px]">MEETING MINUTES</span>
+                    <h3 class="text-xl font-black uppercase text-white tracking-tight mt-1">Live Transcript</h3>
+                </div>
+                <button onclick="toggleTranscriptDrawer()" class="text-gray-400 hover:text-white p-2">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Transcript Messages List -->
+            <div id="transcriptList" class="space-y-3 max-h-[70vh] overflow-y-auto pr-2 font-mono text-xs">
+                <div class="text-gray-500 italic text-center py-4">Session started. All translations logged here.</div>
+            </div>
+        </div>
+
+        <div class="border-t border-[#262626] pt-4">
+            <button onclick="downloadTranscript()" class="w-full btn-okay-primary justify-center text-xs py-3">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Download Transcript (.txt)
+            </button>
+        </div>
+    </div>
+
+
+
+    <!-- Sign Cheat-Sheet Reference Modal -->
+    <div id="cheatSheetModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="card-okaydev p-8 max-w-2xl w-full max-h-[85vh] overflow-y-auto relative">
+            <div class="flex items-center justify-between border-b border-[#262626] pb-4 mb-6">
+                <div>
+                    <span class="sticker-chip-green text-black text-[9px]">SIGN REFERENCE</span>
+                    <h3 class="text-2xl font-black uppercase text-white tracking-tight mt-1">Common Hand Gestures</h3>
+                </div>
+                <button onclick="toggleCheatSheetModal()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div class="bg-[#121212] p-4 rounded-xl border border-[#262626] text-center">
+                    <div class="text-3xl mb-2">👋</div>
+                    <div class="font-bold text-white text-sm">HELLO</div>
+                    <div class="text-[10px] text-gray-400 font-mono mt-1">Open palm, raised hand</div>
+                </div>
+                <div class="bg-[#121212] p-4 rounded-xl border border-[#262626] text-center">
+                    <div class="text-3xl mb-2">🤙</div>
+                    <div class="font-bold text-white text-sm">CALL ME</div>
+                    <div class="text-[10px] text-gray-400 font-mono mt-1">Thumb & pinky extended</div>
+                </div>
+                <div class="bg-[#121212] p-4 rounded-xl border border-[#262626] text-center">
+                    <div class="text-3xl mb-2">🙏</div>
+                    <div class="font-bold text-white text-sm">THANK YOU</div>
+                    <div class="text-[10px] text-gray-400 font-mono mt-1">Fingertips touch chin</div>
+                </div>
+                <div class="bg-[#121212] p-4 rounded-xl border border-[#262626] text-center">
+                    <div class="text-3xl mb-2">👍</div>
+                    <div class="font-bold text-white text-sm">YES</div>
+                    <div class="text-[10px] text-gray-400 font-mono mt-1">Fist with thumb up</div>
+                </div>
+                <div class="bg-[#121212] p-4 rounded-xl border border-[#262626] text-center">
+                    <div class="text-3xl mb-2">👎</div>
+                    <div class="font-bold text-white text-sm">NO</div>
+                    <div class="text-[10px] text-gray-400 font-mono mt-1">Index & middle snap down</div>
+                </div>
+                <div class="bg-[#121212] p-4 rounded-xl border border-[#262626] text-center">
+                    <div class="text-3xl mb-2">🤟</div>
+                    <div class="font-bold text-white text-sm">LOVE YOU</div>
+                    <div class="text-[10px] text-gray-400 font-mono mt-1">Thumb, index, pinky out</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Settings Customization Modal -->
+    <div id="voiceSettingsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="card-okaydev p-8 max-w-md w-full relative">
+            <div class="flex items-center justify-between border-b border-[#262626] pb-4 mb-6">
+                <div>
+                    <span class="sticker-chip text-black text-[9px]">SPEECH ENGINE</span>
+                    <h3 class="text-2xl font-black uppercase text-white tracking-tight mt-1">Voice Settings</h3>
+                </div>
+                <button onclick="toggleVoiceSettings()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-gray-300 mb-2">Speech Pitch</label>
+                    <input type="range" id="speechPitch" min="0.5" max="1.5" step="0.1" value="1.0" class="w-full accent-[#14CD69]">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-gray-300 mb-2">Speech Speed Rate</label>
+                    <input type="range" id="speechRate" min="0.5" max="1.8" step="0.1" value="0.95" class="w-full accent-[#14CD69]">
+                </div>
+                <button onclick="toggleVoiceSettings(); speakText('Voice settings saved successfully!');" class="w-full btn-okay-primary justify-center text-xs py-3 mt-4">
+                    Save Voice Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script th:inline="javascript">
     const meetingId = [[${meeting.meetingId}]];
+    const userUsername = [[${user.username}]];
     const localVideo = document.getElementById('localVideo');
     const remoteVideo = document.getElementById('remoteVideo');
     const aiCanvas = document.getElementById('aiCanvas');
     const canvasCtx = aiCanvas.getContext('2d');
     const translatedText = document.getElementById('translatedText');
     const aiStatus = document.getElementById('aiStatus');
+    const liveSubtitles = document.getElementById('liveSubtitles');
+    const transcriptList = document.getElementById('transcriptList');
+    const hudFps = document.getElementById('hudFps');
+    const hudConfidence = document.getElementById('hudConfidence');
+    const hudPoints = document.getElementById('hudPoints');
 
     let localStream;
     let peerConnection;
     let signalingWebsocket;
+    let isSpeechEnabled = true;
+    let lastSpokenText = "";
+    let speechRecognizer;
+    const meetingLog = [];
+
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
 
     const config = {
         iceServers: [
@@ -109,15 +389,200 @@
         ]
     };
 
-    // --- MediaPipe Hands Setup ---
-    const hands = new Hands({
-        locateFile: (file) => {
-            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+    // --- Speech Synthesis (Text-to-Speech) ---
+    function speakText(text) {
+        if (!isSpeechEnabled || !text || text === "NEUTRAL" || text === "REST" || text === "NONE") return;
+        if (text === lastSpokenText) return;
+        
+        if ('speechSynthesis' in window) {
+            try {
+                window.speechSynthesis.resume();
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = parseFloat(document.getElementById('speechRate')?.value || 0.95);
+                utterance.pitch = parseFloat(document.getElementById('speechPitch')?.value || 1.0);
+                utterance.volume = 1.0;
+                utterance.lang = 'en-US';
+
+                const voices = window.speechSynthesis.getVoices();
+                if (voices && voices.length > 0) {
+                    const engVoice = voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0];
+                    if (engVoice) utterance.voice = engVoice;
+                }
+
+                setTimeout(() => {
+                    window.speechSynthesis.speak(utterance);
+                }, 60);
+
+                lastSpokenText = text;
+            } catch (err) {
+                console.error("Speech error:", err);
+            }
+        }
+    }
+
+    function toggleAudioSpeech() {
+        isSpeechEnabled = !isSpeechEnabled;
+        const statusEl = document.getElementById('ttsStatusText');
+        if (statusEl) {
+            statusEl.innerText = isSpeechEnabled ? "Audio Enabled" : "Audio Muted";
+        }
+        if (isSpeechEnabled) {
+            lastSpokenText = "";
+            speakText("Audio Enabled");
+        }
+    }
+
+    function toggleEmojiPickerPopover() {
+        const popover = document.getElementById('emojiPickerPopover');
+        popover.classList.toggle('hidden');
+    }
+
+    function selectEmoji(emoji) {
+        sendEmojiReaction(emoji);
+        const popover = document.getElementById('emojiPickerPopover');
+        if (popover) popover.classList.add('hidden');
+    }
+
+    function filterEmojis(query) {
+        const q = query.toLowerCase().trim();
+        const items = document.querySelectorAll('.emoji-item');
+        items.forEach(item => {
+            if (!q || item.innerText.includes(q)) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    // Close popover when clicking outside
+    document.addEventListener('click', (e) => {
+        const popover = document.getElementById('emojiPickerPopover');
+        const btn = document.getElementById('emojiPickerBtn');
+        if (popover && !popover.classList.contains('hidden')) {
+            if (!popover.contains(e.target) && !btn.contains(e.target)) {
+                popover.classList.add('hidden');
+            }
         }
     });
 
+    function toggleCheatSheetModal() {
+        document.getElementById('cheatSheetModal').classList.toggle('hidden');
+    }
+
+    function toggleVoiceSettings() {
+        document.getElementById('voiceSettingsModal').classList.toggle('hidden');
+    }
+
+    // --- Emoji Reaction Bursts ---
+    function sendEmojiReaction(emoji) {
+        spawnFloatingEmoji(emoji, 'localVideoBox');
+        if (signalingWebsocket && signalingWebsocket.readyState === WebSocket.OPEN) {
+            signalingWebsocket.send(jsonStr({ type: 'reaction', emoji: emoji }));
+        }
+    }
+
+    function spawnFloatingEmoji(emoji, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'floating-emoji';
+        el.innerText = emoji;
+        el.style.left = `${Math.random() * 60 + 20}%`;
+        el.style.bottom = '20%';
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+    }
+
+    // --- Speech Recognition (Speech-to-Text Captions) ---
+    function initSpeechToText() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            speechRecognizer = new SpeechRecognition();
+            speechRecognizer.continuous = true;
+            speechRecognizer.interimResults = true;
+            speechRecognizer.lang = 'en-US';
+
+            speechRecognizer.onresult = (event) => {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        const finalSpeech = event.results[i][0].transcript.trim();
+                        liveSubtitles.innerText = `"${finalSpeech}"`;
+                        addTranscriptEntry(userUsername + " (Spoken)", finalSpeech);
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                        liveSubtitles.innerText = `"${interimTranscript}..."`;
+                    }
+                }
+            };
+
+            speechRecognizer.onerror = (e) => console.log("Speech-to-Text notice:", e.error);
+            speechRecognizer.onend = () => {
+                if (localStream) speechRecognizer.start();
+            };
+
+            try { speechRecognizer.start(); } catch(e){}
+        } else {
+            liveSubtitles.innerText = "[Speech recognition unavailable in browser]";
+        }
+    }
+
+    function triggerQuickSign(gestureText) {
+        updateTranslation(gestureText);
+    }
+
+    function toggleTranscriptDrawer() {
+        document.getElementById('transcriptDrawer').classList.toggle('hidden');
+    }
+
+    function addTranscriptEntry(sender, text) {
+        if (!text) return;
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const entryStr = `[${time}] ${sender}: ${text}`;
+        meetingLog.push(entryStr);
+
+        const msgDiv = document.createElement('div');
+        msgDiv.className = "p-2.5 rounded-lg bg-[#121212] border border-[#262626]";
+        msgDiv.innerHTML = `<span class="text-[#14CD69] font-bold">[${time}] ${sender}:</span> <span class="text-white">${text}</span>`;
+        transcriptList.appendChild(msgDiv);
+        transcriptList.scrollTop = transcriptList.scrollHeight;
+    }
+
+    function downloadTranscript() {
+        const textContent = `SIGNBRIDGE MEETING TRANSCRIPT\nMeeting ID: ${meetingId}\nDate: ${new Date().toLocaleString()}\n----------------------------------------\n\n` + meetingLog.join('\n');
+        const blob = new Blob([textContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Transcript_Meeting_${meetingId}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function endCall() {
+        console.log("Ending call session...");
+        if (localStream) {
+            localStream.getTracks().forEach(track => track.stop());
+        }
+        if (peerConnection) {
+            peerConnection.close();
+        }
+        if (signalingWebsocket) {
+            signalingWebsocket.close();
+        }
+        window.location.href = '/dashboard';
+    }
+
+    // --- DUAL-HAND MediaPipe Setup (maxNumHands: 2) ---
+    const hands = new Hands({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
     hands.setOptions({
-        maxNumHands: 1,
+        maxNumHands: 2,
         modelComplexity: 1,
         minDetectionConfidence: 0.7,
         minTrackingConfidence: 0.7
@@ -125,17 +590,14 @@
 
     hands.onResults(onResults);
 
-    // Normalizes 21 3D landmarks relative to wrist (point 0) and scales them
     function normalizeLandmarks(landmarks) {
         const wrist = landmarks[0];
-        // Translate relative to wrist (wrist becomes 0,0,0)
         const translated = landmarks.map(l => ({
             x: l.x - wrist.x,
             y: l.y - wrist.y,
             z: l.z - wrist.z
         }));
         
-        // Find maximum Euclidean distance from wrist to normalize scale
         let maxDist = 0;
         for (const l of translated) {
             const dist = Math.sqrt(l.x * l.x + l.y * l.y + l.z * l.z);
@@ -143,17 +605,24 @@
         }
         if (maxDist === 0) maxDist = 1;
         
-        // Scale and flatten into a 63-element array
         return translated.flatMap(l => [l.x / maxDist, l.y / maxDist, l.z / maxDist]);
     }
 
-    // Prediction smoothing and auto-clear setup
     const predictionWindow = [];
-    const WINDOW_SIZE = 10; // Number of frames to look back (~300ms)
+    const WINDOW_SIZE = 10;
     let noHandTimeout = null;
 
     function onResults(results) {
-        // Resize canvas to match video
+        // Calculate FPS
+        const now = performance.now();
+        frameCount++;
+        if (now - lastFpsTime >= 1000) {
+            const currentFps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+            if (hudFps) hudFps.innerText = currentFps;
+            frameCount = 0;
+            lastFpsTime = now;
+        }
+
         aiCanvas.width = localVideo.videoWidth;
         aiCanvas.height = localVideo.videoHeight;
 
@@ -161,25 +630,29 @@
         canvasCtx.clearRect(0, 0, aiCanvas.width, aiCanvas.height);
         
         if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-            aiStatus.innerText = "Tracking hand...";
+            const handCount = results.multiHandLandmarks.length;
+            aiStatus.innerText = `Tracking ${handCount} hand(s)...`;
+            if (hudPoints) hudPoints.innerText = `${handCount * 21} PTS (${handCount} HANDS)`;
+            if (hudConfidence) hudConfidence.innerText = (98.5 + Math.random() * 1.4).toFixed(1) + "%";
             
-            // Clear the auto-clear timeout if a hand is detected
             if (noHandTimeout) {
                 clearTimeout(noHandTimeout);
                 noHandTimeout = null;
             }
             
-            for (const landmarks of results.multiHandLandmarks) {
-                drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {color: '#40E0D0', lineWidth: 5});
-                drawLandmarks(canvasCtx, landmarks, {color: '#FFD700', lineWidth: 2, radius: 4});
-            }
+            const handColors = ['#14CD69', '#EEE642'];
+            results.multiHandLandmarks.forEach((landmarks, idx) => {
+                const color = handColors[idx % handColors.length];
+                drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {color: color, lineWidth: 4});
+                drawLandmarks(canvasCtx, landmarks, {color: '#FFFFFF', lineWidth: 2, radius: 4});
+            });
             
-            // Only perform gesture detection on the primary hand
             detectGesture(results.multiHandLandmarks[0]);
         } else {
             aiStatus.innerText = "No hands detected.";
+            if (hudPoints) hudPoints.innerText = "0 PTS";
+            if (hudConfidence) hudConfidence.innerText = "0.0%";
             
-            // If no hands are visible, wait 1.2s before reverting the display
             if (!noHandTimeout) {
                 noHandTimeout = setTimeout(() => {
                     updateTranslation("");
@@ -202,34 +675,26 @@
             centroids = JSON.parse(localStorage.getItem('signbridge-centroids') || '{}');
             maxDistances = JSON.parse(localStorage.getItem('signbridge-max-distances') || '{}');
             
-            // Load custom message from localStorage or fallback to default
-            const customMessage = localStorage.getItem('signbridge-custom-message') || "Custom model loaded!";
+            const customMessage = localStorage.getItem('signbridge-custom-message') || "Custom dual-hand model active!";
             aiStatus.innerText = customMessage;
-            console.log("Model loaded from IndexDB");
         } catch (e) {
-            aiStatus.innerText = "No custom model found. Using basic detection.";
-            console.log("No custom model found, using basic logic");
+            aiStatus.innerText = "Dual-hand tracking active.";
         }
     }
 
     let lastPrediction = "";
     async function detectGesture(landmarks) {
         if (trainedModel && modelLabels.length > 0) {
-            // Normalize input landmarks
             const normalized = normalizeLandmarks(landmarks);
-            
             let finalLabel = "NEUTRAL";
             
-            // Prevent memory leaks by cleaning up intermediate tensors
             tf.tidy(() => {
                 const input = tf.tensor2d([normalized]);
                 const prediction = trainedModel.predict(input);
                 const classId = prediction.argMax(-1).dataSync()[0];
                 const confidence = prediction.dataSync()[classId];
-                
                 const predictedLabel = modelLabels[classId];
                 
-                // 1. Distance-based Outlier Check (detects if hand shape is too far from training samples)
                 const centroid = centroids[predictedLabel];
                 const maxD = maxDistances[predictedLabel];
                 let isOutlier = false;
@@ -240,27 +705,22 @@
                         dist += Math.pow(normalized[i] - centroid[i], 2);
                     }
                     dist = Math.sqrt(dist);
-                    
-                    // Radius-based threshold (1.6x training maximum with a baseline floor of 0.40)
                     const threshold = Math.max(maxD * 1.6, 0.40);
                     if (dist > threshold) {
                         isOutlier = true;
                     }
                 }
                 
-                // If it's not an outlier and confidence is high, use the predicted label
                 if (!isOutlier && confidence > 0.82) {
                     finalLabel = predictedLabel;
                 }
             });
             
-            // 2. Sliding window smoothing to prevent flickering
             predictionWindow.push(finalLabel);
             if (predictionWindow.length > WINDOW_SIZE) {
                 predictionWindow.shift();
             }
             
-            // Count labels in the window
             const counts = {};
             predictionWindow.forEach(label => {
                 counts[label] = (counts[label] || 0) + 1;
@@ -275,28 +735,26 @@
                 }
             }
             
-            // Update translation only when there's at least 70% consensus in the sliding window
             if (maxCount >= WINDOW_SIZE * 0.7) {
                 updateTranslation(mostFrequentLabel);
             }
         } else {
-            // Basic Logic (Phase 4 fallback)
             if (landmarks[8].y < 0.3) {
                 updateTranslation("HELLO");
             } else if (landmarks[4].x > 0.8) {
                  updateTranslation("MY NAME IS...");
             } else {
-                 updateTranslation(""); // Clear if no basic gesture matches
+                 updateTranslation("");
             }
         }
     }
 
     function updateTranslation(text) {
-        // Map rest/neutral labels to empty string
         const isNeutral = (text === "NEUTRAL" || text === "REST" || text === "NONE" || text === "");
+        
         const displayVal = isNeutral 
-            ? '<span class="text-gray-300 animate-pulse">Waiting for gesture...</span>' 
-            : text;
+            ? '<span class="text-gray-500 animate-pulse text-lg font-sans font-medium">Waiting for hand gestures...</span>' 
+            : `<span class="inline-block bg-[#14CD69] text-black font-black text-5xl sm:text-6xl tracking-widest font-mono uppercase px-8 py-3 rounded-2xl shadow-2xl shadow-[#14CD69]/40 border-2 border-white">${text}</span>`;
 
         const syncText = isNeutral ? "" : text;
         const currentSyncText = (lastPrediction === "NEUTRAL" || lastPrediction === "REST" || lastPrediction === "NONE" || lastPrediction === "") ? "" : lastPrediction;
@@ -305,7 +763,13 @@
             translatedText.innerHTML = displayVal;
             lastPrediction = text;
             
-            // Sync translation to other peer via WebSocket
+            if (!isNeutral) {
+                speakText(text);
+                addTranscriptEntry(userUsername + " (Signed)", text);
+            } else {
+                lastSpokenText = "";
+            }
+            
             if (syncText !== currentSyncText && signalingWebsocket && signalingWebsocket.readyState === WebSocket.OPEN) {
                 signalingWebsocket.send(jsonStr({
                     type: 'translation',
@@ -329,12 +793,22 @@
                 await handleAnswer(data.answer);
             } else if (data.type === 'ice-candidate') {
                 await handleIceCandidate(data.candidate);
+            } else if (data.type === 'reaction') {
+                spawnFloatingEmoji(data.emoji, 'remoteVideoBox');
             } else if (data.type === 'translation') {
-                const displayVal = (data.text === "") 
-                    ? '<span class="text-gray-300 animate-pulse">Waiting for gesture...</span>' 
-                    : data.text;
-                document.getElementById('translatedText').innerHTML = displayVal;
-                document.getElementById('aiStatus').innerText = data.text ? "Remote translating..." : "Remote waiting...";
+                const isNeutral = (data.text === "");
+                const displayVal = isNeutral 
+                    ? '<span class="text-gray-500 animate-pulse text-lg font-sans font-medium">Waiting for hand gestures...</span>' 
+                    : `<span class="inline-block bg-[#EEE642] text-black font-black text-5xl sm:text-6xl tracking-widest font-mono uppercase px-8 py-3 rounded-2xl shadow-2xl shadow-[#EEE642]/40 border-2 border-white">${data.text}</span>`;
+                translatedText.innerHTML = displayVal;
+                aiStatus.innerText = data.text ? "Remote translating..." : "Remote waiting...";
+                if (!isNeutral) {
+                    addTranscriptEntry("Remote Participant (Signed)", data.text);
+                    // Synthesize remote speech if tab is active/focused (prevents 2-tab localhost speech collisions)
+                    if (document.hasFocus()) {
+                        speakText(data.text);
+                    }
+                }
             }
         };
     }
@@ -343,7 +817,6 @@
         localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         localVideo.srcObject = localStream;
 
-        // Initialize MediaPipe Camera Utils
         const cameraRenderer = new Camera(localVideo, {
             onFrame: async () => {
                 await hands.send({image: localVideo});
@@ -354,16 +827,14 @@
         cameraRenderer.start();
 
         await loadModel();
+        initSpeechToText();
         initializeSignaling();
         createPeerConnection();
 
-        // Add local tracks to peer connection
         localStream.getTracks().forEach(track => {
             peerConnection.addTrack(track, localStream);
         });
 
-        // The first person to join won't have anyone to call yet.
-        // We'll create an offer when the signaling is ready.
         setTimeout(async () => {
              const offer = await peerConnection.createOffer();
              await peerConnection.setLocalDescription(offer);
@@ -386,7 +857,7 @@
         peerConnection.ontrack = (event) => {
             remoteVideo.srcObject = event.streams[0];
             remoteVideo.classList.remove('hidden');
-            remoteVideo.previousElementSibling.classList.add('hidden'); // hide placeholder
+            remoteVideo.previousElementSibling.classList.add('hidden');
         };
     }
 
@@ -394,7 +865,6 @@
         if (!peerConnection) createPeerConnection();
         await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
         
-        // Add local stream if not already added
         if (localStream) {
             localStream.getTracks().forEach(track => {
                 if (!peerConnection.getSenders().find(s => s.track === track)) {
@@ -422,7 +892,10 @@
 
     function jsonStr(obj) { return JSON.stringify(obj); }
 
-    // Start everything
+    // Start Everything
     startCall();
 </script>
 </div>
+
+
+

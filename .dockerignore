@@ -1,0 +1,8 @@
+.git
+.gitignore
+target/
+*.log
+django_backup/
+.postman/
+postman/
+.DS_Store

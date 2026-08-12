@@ -1,66 +1,218 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title != null ? title : 'SignBridge'}">SignBridge</title>
+    <title th:text="${title != null ? title + ' | SignBridge' : 'SignBridge | AI Sign Language Platform'}">SignBridge</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brandBg: '#121212',
+                        brandGreen: '#14CD69',
+                        brandPurple: '#6D42ED',
+                        brandYellow: '#EEE642',
+                        brandDarkCard: '#1A1A1A',
+                        brandBorder: '#262626',
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
         :root {
-            --primary: #40E0D0;
-            --accent: #FFD700;
-            --bg: #F8FAFC;
-            --text: #1F2937;
+            --bg-main: #121212;
+            --accent-green: #14CD69;
+            --accent-purple: #6D42ED;
+            --accent-yellow: #EEE642;
+            --text-main: #FFFFFF;
+            --border-muted: #262626;
         }
+
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
         }
-        .btn-primary {
-            background-color: var(--primary);
-            color: white;
-            transition: all 0.3s ease;
+
+        /* Inverted Sticker / Chip Effect */
+        .sticker-chip {
+            background-color: #FFFFFF;
+            color: #000000;
+            font-weight: 900;
+            display: inline-block;
+            padding: 0.15em 0.45em;
+            border-radius: 0.3em;
+            transform: rotate(-1.5deg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, background-color 0.2s ease;
         }
-        .btn-primary:hover {
-            filter: brightness(1.1);
+        .sticker-chip:hover {
+            transform: rotate(0deg) scale(1.03);
+            background-color: #EEE642;
+        }
+
+        .sticker-chip-green {
+            background-color: #14CD69;
+            color: #000000;
+            font-weight: 900;
+            display: inline-block;
+            padding: 0.15em 0.45em;
+            border-radius: 0.3em;
+            transform: rotate(1deg);
+        }
+
+        /* Primary Pill CTA Button */
+        .btn-okay-primary {
+            background-color: var(--accent-green);
+            color: #000000;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 9999px;
+            padding: 0.85rem 2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 15px rgba(20, 205, 105, 0.3);
+        }
+        .btn-okay-primary:hover {
+            background-color: #11be60;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(20, 205, 105, 0.45);
+        }
+        .btn-okay-primary svg {
+            transition: transform 0.3s ease;
+        }
+        .btn-okay-primary:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* Secondary Pill Button */
+        .btn-okay-secondary {
+            background-color: #000000;
+            color: #FFFFFF;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1.5px solid #FFFFFF;
+            border-radius: 9999px;
+            padding: 0.75rem 1.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-okay-secondary:hover {
+            background-color: #FFFFFF;
+            color: #000000;
+            border-color: #FFFFFF;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(64, 224, 208, 0.3);
         }
-        .btn-accent {
-            background-color: var(--accent);
-            color: var(--text);
-            transition: all 0.3s ease;
+
+        /* Card depth style */
+        .card-okaydev {
+            background: #181818;
+            border: 1px solid var(--border-muted);
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
-        .btn-accent:hover {
-            filter: brightness(1.05);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        .card-okaydev:hover {
+            transform: translateY(-6px);
+            border-color: rgba(20, 205, 105, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(20, 205, 105, 0.15);
         }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 1.5rem;
+
+        /* Hero Dashed Grid Background */
+        .bg-hero-grid {
+            background-color: var(--accent-green);
+            background-image: 
+                linear-gradient(to right, rgba(0, 0, 0, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.12) 1px, transparent 1px);
+            background-size: 36px 36px;
         }
-        .nav-link {
+
+        /* Dark Grid Background */
+        .bg-dark-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Continuous Marquee Ticker */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: 200%;
+            animation: marquee 25s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        /* Parallax Floating Keyframes */
+        @keyframes float-1 {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(1deg); }
+        }
+        @keyframes float-2 {
+            0%, 100% { transform: translateY(0px) rotate(3deg); }
+            50% { transform: translateY(-18px) rotate(-1deg); }
+        }
+        @keyframes float-3 {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float-1 { animation: float-1 5s ease-in-out infinite; }
+        .animate-float-2 { animation: float-2 6.5s ease-in-out infinite; }
+        .animate-float-3 { animation: float-3 5.5s ease-in-out infinite; }
+
+        /* Nav link hover indicator */
+        .nav-okay-link {
             position: relative;
-            transition: color 0.3s;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #A1A1AA;
+            transition: color 0.2s ease;
         }
-        .nav-link::after {
+        .nav-okay-link:hover {
+            color: #FFFFFF;
+        }
+        .nav-okay-link::after {
             content: '';
             position: absolute;
-            bottom: -2px;
+            bottom: -4px;
             left: 0;
             width: 0;
             height: 2px;
-            background-color: var(--primary);
-            transition: width 0.3s;
+            background-color: var(--accent-green);
+            transition: width 0.3s ease;
         }
-        .nav-link:hover::after {
+        .nav-okay-link:hover::after {
             width: 100%;
         }
     </style>
@@ -73,54 +225,172 @@
         <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs" crossorigin="anonymous"></script>
     </th:block>
 </head>
-<body class="min-h-screen flex flex-col">
-    <nav class="bg-white/70 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <a th:href="@{/}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
-                    <div class="w-10 h-10 bg-[#40E0D0] rounded-xl flex items-center justify-center shadow-lg shadow-[#40E0D0]/20">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                        </svg>
-                    </div>
-                    <span class="text-2xl font-bold tracking-tight text-gray-800">Sign<span class="text-[#40E0D0]">Bridge</span></span>
-                </a>
-                <div class="hidden md:flex items-center space-x-8">
-                    <th:block th:if="${user != null}">
-                        <a th:href="@{/dashboard}" class="nav-link font-medium text-gray-600 hover:text-gray-900">Dashboard</a>
-                        <a th:href="@{/ai-lab}" class="nav-link font-medium text-gray-600 hover:text-gray-900">AI Lab</a>
-                        <a th:href="@{/meetings/history}" class="nav-link font-medium text-gray-600 hover:text-gray-900">History</a>
-                        <a th:href="@{/profile}" class="nav-link font-medium text-gray-600 hover:text-gray-900">Profile</a>
-                        <form th:action="@{/logout}" method="post" class="inline">
-                            <button type="submit" class="btn-primary px-5 py-2 rounded-xl font-semibold text-sm">Logout</button>
-                        </form>
-                    </th:block>
-                    <th:block th:if="${user == null}">
-                        <a th:href="@{/login}" class="font-medium text-gray-600 hover:text-gray-900">Login</a>
-                        <a th:href="@{/register}" class="btn-primary px-5 py-2 rounded-xl font-semibold text-sm">Register</a>
-                    </th:block>
+<body class="min-h-screen flex flex-col bg-[#121212] text-white selection:bg-[#14CD69] selection:text-black">
+    
+    <!-- Sticky Floating White Navbar Header (OkayDev Design) -->
+    <header class="sticky top-5 z-50 max-w-6xl mx-auto px-4 pointer-events-none mb-6">
+        <div class="pointer-events-auto bg-white/95 backdrop-blur-md text-black rounded-3xl sm:rounded-full shadow-2xl border border-gray-200/80 px-4 sm:px-6 py-2.5 flex items-center justify-between transition-all duration-300 relative">
+            
+            <!-- Logo (Far Left) -->
+            <a th:href="@{/}" class="flex-shrink-0 flex items-center gap-2.5 group">
+                <div class="w-8 h-8 bg-[#14CD69] rounded-full flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                    <i data-lucide="hand" class="w-4.5 h-4.5 text-black stroke-[2.5]"></i>
                 </div>
+                <span class="text-lg font-black tracking-tight text-black uppercase font-sans">
+                    SIGN<span class="text-[#14CD69] font-extrabold ml-0.5">BRIDGE</span>
+                </span>
+            </a>
+
+            <!-- Desktop Navigation Links (Centered) -->
+            <nav class="hidden md:flex flex-1 items-center justify-center space-x-8 lg:space-x-12 px-6">
+                <a th:href="@{/}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/70 hover:text-black transition-colors">Home</a>
+                <th:block th:if="${user != null}">
+                    <a th:href="@{/dashboard}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/70 hover:text-black transition-colors">Dashboard</a>
+                    <a th:href="@{/ai-lab}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/70 hover:text-black transition-colors">AI Lab</a>
+                    <a th:href="@{/meetings/history}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/70 hover:text-black transition-colors">History</a>
+                    <a th:href="@{/profile}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/70 hover:text-black transition-colors">Profile</a>
+                </th:block>
+                <th:block th:if="${user == null}">
+                    <a th:href="@{/#features}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/70 hover:text-black transition-colors">Features</a>
+                    <a th:href="@{/#gallery}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/70 hover:text-black transition-colors">Gallery</a>
+                </th:block>
+            </nav>
+
+            <!-- Auth / Action Buttons & Mobile Menu Toggle -->
+            <div class="flex-shrink-0 flex items-center space-x-3">
+                <th:block th:if="${user != null}">
+                    <div class="hidden sm:flex items-center gap-3">
+                        <span class="text-[11px] font-mono font-extrabold uppercase text-[#6D42ED] bg-purple-100 px-3 py-1 rounded-full" th:text="${user.username}">User</span>
+                        <form th:action="@{/logout}" method="post" class="inline">
+                            <button type="submit" class="bg-black text-white text-xs font-mono font-bold uppercase tracking-wider px-4 py-2 rounded-full hover:bg-gray-800 transition-colors">Logout</button>
+                        </form>
+                    </div>
+                </th:block>
+                <th:block th:if="${user == null}">
+                    <div class="hidden sm:flex items-center space-x-3">
+                        <a th:href="@{/login}" class="text-xs font-mono font-bold uppercase tracking-widest text-black/80 hover:text-black px-2 py-1">
+                            Login
+                        </a>
+                        <a th:href="@{/register}" class="bg-black text-white hover:bg-gray-800 text-xs font-mono font-bold uppercase tracking-wider px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 transition-all shadow-md">
+                            Sign Up
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </th:block>
+
+                <!-- Mobile Hamburger Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-black hover:bg-gray-100 rounded-full transition-colors" aria-label="Toggle Navigation">
+                    <i data-lucide="menu" id="menuIcon" class="w-6 h-6 stroke-[2.5]"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Mobile Navigation Dropdown Drawer -->
+        <div id="mobileMenu" class="hidden md:hidden pointer-events-auto mt-3 bg-[#181818] border border-[#262626] rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex flex-col space-y-3 font-mono text-xs font-bold uppercase tracking-wider">
+                <a th:href="@{/}" class="p-3 bg-[#222] text-white rounded-xl hover:bg-[#14CD69] hover:text-black transition-all flex items-center justify-between">
+                    <span>Home</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+                <th:block th:if="${user != null}">
+                    <a th:href="@{/dashboard}" class="p-3 bg-[#222] text-white rounded-xl hover:bg-[#14CD69] hover:text-black transition-all flex items-center justify-between">
+                        <span>Dashboard</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                    <a th:href="@{/ai-lab}" class="p-3 bg-[#222] text-white rounded-xl hover:bg-[#14CD69] hover:text-black transition-all flex items-center justify-between">
+                        <span>AI Training Lab</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                    <a th:href="@{/meetings/history}" class="p-3 bg-[#222] text-white rounded-xl hover:bg-[#14CD69] hover:text-black transition-all flex items-center justify-between">
+                        <span>Meeting History</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                    <a th:href="@{/profile}" class="p-3 bg-[#222] text-white rounded-xl hover:bg-[#14CD69] hover:text-black transition-all flex items-center justify-between">
+                        <span>User Profile</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                    <div class="pt-2 border-t border-[#333] flex items-center justify-between">
+                        <span class="text-[#6D42ED] bg-purple-900/40 border border-purple-500/30 px-3 py-1.5 rounded-full" th:text="${user.username}">User</span>
+                        <form th:action="@{/logout}" method="post" class="inline">
+                            <button type="submit" class="bg-red-600 text-white text-xs font-mono font-bold uppercase tracking-wider px-5 py-2 rounded-full">Logout</button>
+                        </form>
+                    </div>
+                </th:block>
+                <th:block th:if="${user == null}">
+                    <a th:href="@{/#features}" class="p-3 bg-[#222] text-white rounded-xl hover:bg-[#14CD69] hover:text-black transition-all flex items-center justify-between">
+                        <span>Features</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                    <a th:href="@{/#gallery}" class="p-3 bg-[#222] text-white rounded-xl hover:bg-[#14CD69] hover:text-black transition-all flex items-center justify-between">
+                        <span>Gallery</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                    <div class="pt-2 border-t border-[#333] grid grid-cols-2 gap-3">
+                        <a th:href="@{/login}" class="text-center py-3 bg-[#222] text-white rounded-xl">Login</a>
+                        <a th:href="@{/register}" class="text-center py-3 bg-[#14CD69] text-black font-black rounded-xl">Sign Up</a>
+                    </div>
+                </th:block>
             </div>
         </div>
-    </nav>
+    </header>
 
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+
+    <!-- Main Content Body -->
     <main class="flex-grow">
-        <!-- Messages -->
-        <div th:if="${successMessage != null}" class="max-w-7xl mx-auto px-4 mt-4">
-            <div class="p-4 mb-4 rounded-xl bg-green-50 text-green-700" th:text="${successMessage}"></div>
+        <!-- Notification Messages -->
+        <div th:if="${successMessage != null}" class="max-w-7xl mx-auto px-4 mt-6">
+            <div class="p-4 rounded-2xl bg-[#14CD69]/10 border border-[#14CD69]/30 text-[#14CD69] flex items-center gap-3 font-medium">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                <span th:text="${successMessage}">Success!</span>
+            </div>
         </div>
-        <div th:if="${errorMessage != null}" class="max-w-7xl mx-auto px-4 mt-4">
-            <div class="p-4 mb-4 rounded-xl bg-red-50 text-red-700" th:text="${errorMessage}"></div>
+        <div th:if="${errorMessage != null}" class="max-w-7xl mx-auto px-4 mt-6">
+            <div class="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center gap-3 font-medium">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                <span th:text="${errorMessage}">Error occurred.</span>
+            </div>
         </div>
 
-        <!-- Render Target View Content Fragment -->
+        <!-- Thymeleaf View Fragment -->
         <div th:replace="~{__${view}__ :: content}"></div>
     </main>
 
-    <footer class="bg-white border-t border-gray-100 py-8">
-        <div class="max-w-7xl mx-auto px-4 text-center text-gray-400 text-sm">
-            &copy; 2026 SignBridge. All rights reserved.
+    <!-- Footer -->
+    <footer class="bg-[#0C0C0C] border-t border-[#262626] py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#14CD69] rounded-xl flex items-center justify-center">
+                        <i data-lucide="hand" class="w-4 h-4 text-black stroke-[3]"></i>
+                    </div>
+                    <span class="text-lg font-black uppercase text-white tracking-wider">
+                        Sign<span class="text-[#14CD69]">Bridge</span>
+                    </span>
+                </div>
+                <div class="flex space-x-6 text-xs text-gray-500 uppercase tracking-widest font-mono">
+                    <span>AI Gesture Translation</span>
+                    <span>•</span>
+                    <span>WebRTC Realtime</span>
+                    <span>•</span>
+                    <span>Deaf Accessibility</span>
+                </div>
+                <div class="text-xs text-gray-500 font-mono">
+                    &copy; 2026 SIGNBRIDGE. INSPIRED BY OKAYDEV UI.
+                </div>
+            </div>
         </div>
     </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>
+

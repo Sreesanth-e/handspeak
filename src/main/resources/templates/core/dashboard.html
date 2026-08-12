@@ -1,91 +1,97 @@
 <div th:fragment="content" xmlns:th="http://www.thymeleaf.org">
-    <div class="max-w-7xl mx-auto px-4 py-12">
-        <div class="mb-10 animate-fade-in">
-            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Hello, <span th:text="${user.username}">User</span>!</h1>
-            <p class="text-gray-500 text-lg">What would you like to do today?</p>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Welcome Header -->
+        <div class="mb-12">
+            <span class="sticker-chip text-black text-xs mb-3">WORKSPACE DASHBOARD</span>
+            <h1 class="text-4xl sm:text-5xl font-black uppercase text-white tracking-tight mt-2">
+                HELLO, <span class="text-[#14CD69]" th:text="${user.username}">USER</span>!
+            </h1>
+            <p class="text-gray-400 text-sm font-mono mt-2">Select a workspace feature to launch real-time sign translation.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Action Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+            
             <!-- Create Meeting -->
-            <div class="glass-card p-8 group hover:bg-white transition-all cursor-pointer shadow-xl border-l-[6px] border-[#40E0D0]">
-                <div class="w-16 h-16 bg-[#40E0D0]/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <svg class="w-8 h-8 text-[#40E0D0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
+            <div class="card-okaydev p-8 group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-[#14CD69]/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="w-14 h-14 bg-[#14CD69] text-black rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-105 transition-transform">
+                    <i data-lucide="video" class="w-7 h-7 stroke-[2.5]"></i>
                 </div>
-                <h3 class="text-2xl font-bold text-gray-800 mb-2">Create a Meeting</h3>
-                <p class="text-gray-500 mb-8 leading-relaxed">Start a new video call session. You'll get a unique ID and password to share with your participant.</p>
+                <h3 class="text-2xl font-extrabold uppercase text-white mb-2">Create a Meeting</h3>
+                <p class="text-gray-400 text-sm mb-8 leading-relaxed">
+                    Start a instant video session with live AI gesture translation. Share your room link or passcode.
+                </p>
                 <form th:action="@{/meetings/create}" method="post">
-                    <button type="submit" class="inline-flex items-center btn-primary px-8 py-3 rounded-xl font-bold shadow-lg shadow-[#40E0D0]/30 transition-all w-full justify-center">
-                        Create Now
-                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
+                    <button type="submit" class="w-full btn-okay-primary justify-center text-sm">
+                        Create Meeting
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </form>
             </div>
 
             <!-- Join Meeting -->
-            <div class="glass-card p-8 group hover:bg-white transition-all cursor-pointer shadow-xl border-l-[6px] border-[#FFD700]">
-                <div class="w-16 h-16 bg-[#FFD700]/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <svg class="w-8 h-8 text-[#FFD700]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                    </svg>
+            <div class="card-okaydev p-8 group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-[#EEE642]/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="w-14 h-14 bg-[#EEE642] text-black rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-105 transition-transform">
+                    <i data-lucide="users" class="w-7 h-7 stroke-[2.5]"></i>
                 </div>
-                <h3 class="text-2xl font-bold text-gray-800 mb-2">Join a Meeting</h3>
-                <p class="text-gray-500 mb-8 leading-relaxed">Have a Meeting ID? Enter it here along with the password to join an existing session.</p>
-                <a th:href="@{/meetings/join}" class="inline-flex items-center btn-accent px-8 py-3 rounded-xl font-bold shadow-lg shadow-[#FFD700]/30 transition-all">
-                    Join Meeting
-                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14" />
-                    </svg>
+                <h3 class="text-2xl font-extrabold uppercase text-white mb-2">Join a Meeting</h3>
+                <p class="text-gray-400 text-sm mb-8 leading-relaxed">
+                    Have a meeting ID or password? Connect directly to an ongoing peer stream.
+                </p>
+                <a th:href="@{/meetings/join}" class="w-full btn-okay-secondary justify-center text-sm py-3.5">
+                    Join Session
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
+
         </div>
 
         <!-- Recent History Section -->
-        <div class="mt-16">
+        <div>
             <div class="flex justify-between items-center mb-6">
-                <h2 class="text-2xl font-bold text-gray-800">Recent Meetings</h2>
-                <a th:href="@{/meetings/history}" class="text-[#40E0D0] font-semibold hover:underline">View All</a>
+                <div>
+                    <span class="text-xs font-mono font-bold uppercase tracking-widest text-[#14CD69] block mb-1">// ACTIVITY LOG</span>
+                    <h2 class="text-2xl font-black uppercase text-white">Recent Meetings</h2>
+                </div>
+                <a th:href="@{/meetings/history}" class="text-xs font-mono font-bold uppercase tracking-widest text-[#EEE642] hover:underline">
+                    View Full History →
+                </a>
             </div>
-            <div class="glass-card overflow-hidden">
-                <table class="w-full text-left">
-                    <thead class="bg-gray-50 border-b border-gray-100">
+
+            <div class="card-okaydev overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-[#1A1A1A] border-b border-[#262626]">
                         <tr>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Meeting ID</th>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Duration</th>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                            <th class="px-6 py-4 text-xs font-mono uppercase tracking-wider text-gray-400">Meeting ID</th>
+                            <th class="px-6 py-4 text-xs font-mono uppercase tracking-wider text-gray-400">Date</th>
+                            <th class="px-6 py-4 text-xs font-mono uppercase tracking-wider text-gray-400">Duration</th>
+                            <th class="px-6 py-4 text-xs font-mono uppercase tracking-wider text-gray-400">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <tr th:each="meeting : ${recentMeetings}" class="hover:bg-gray-50/50 transition-colors">
-                            <td class="px-6 py-4 font-medium text-gray-800" th:text="${meeting.meetingId}">Meeting ID</td>
-                            <td class="px-6 py-4 text-gray-500" th:text="${#dates.format(meeting.createdAt, 'MMM dd, yyyy')}">Date</td>
-                            <td class="px-6 py-4 text-gray-500" th:text="${meeting.duration + ' mins'}">0 mins</td>
+                    <tbody class="divide-y divide-[#262626] text-sm">
+                        <tr th:each="meeting : ${recentMeetings}" class="hover:bg-[#1C1C1C] transition-colors">
+                            <td class="px-6 py-4 font-mono font-bold text-[#14CD69]" th:text="${meeting.meetingId}">Meeting ID</td>
+                            <td class="px-6 py-4 text-gray-300" th:text="${#dates.format(meeting.createdAt, 'MMM dd, yyyy')}">Date</td>
+                            <td class="px-6 py-4 text-gray-400 font-mono" th:text="${meeting.duration + ' mins'}">0 mins</td>
                             <td class="px-6 py-4">
-                                <a th:href="@{'/meetings/room/' + ${meeting.meetingId}}" class="text-[#40E0D0] font-semibold hover:text-[#36c0b3]">Enter</a>
+                                <a th:href="@{'/meetings/room/' + ${meeting.meetingId}}" class="text-xs font-mono uppercase font-bold text-[#EEE642] hover:underline">
+                                    Re-enter →
+                                </a>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(recentMeetings)}">
-                            <td colspan="4" class="p-8 text-center text-gray-400">
-                                Wait, no history yet? Start your first meeting today!
+                            <td colspan="4" class="p-8 text-center text-gray-500 font-mono text-xs">
+                                No meeting history found. Create your first meeting session above!
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
 
-    <style>
-        @keyframes fade-in {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fade-in 0.8s ease-out forwards;
-        }
-    </style>
+    </div>
 </div>
+

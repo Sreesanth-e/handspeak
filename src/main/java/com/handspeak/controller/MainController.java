@@ -28,7 +28,8 @@ public class MainController {
     @GetMapping("/")
     public String home(Principal principal, Model model) {
         if (principal != null) {
-            return "redirect:/dashboard";
+            User user = userService.findByUsername(principal.getName());
+            model.addAttribute("user", user);
         }
         model.addAttribute("title", "SignBridge - Connect without barriers");
         model.addAttribute("view", "core/landing");
