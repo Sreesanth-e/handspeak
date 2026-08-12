@@ -28,7 +28,7 @@ public class MainController {
     @GetMapping("/")
     public String home(Principal principal, Model model) {
         if (principal != null) {
-            User user = userService.findByUsername(principal.getName());
+            User user = userService.findByUsername(principal.getName()).orElse(null);
             model.addAttribute("user", user);
         }
         model.addAttribute("title", "SignBridge - Connect without barriers");
