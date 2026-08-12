@@ -324,16 +324,18 @@
         const trainLossVal = document.getElementById('trainLossVal');
         
         // Show training card and reset progress state
-        trainingCard.classList.remove('hidden');
-        trainingProgressState.classList.remove('hidden');
-        trainingSuccessState.classList.add('hidden');
-        trainProgressPct.innerText = '0%';
-        trainProgressBar.style.width = '0%';
-        trainEpochVal.innerText = '0 / 50';
-        trainLossVal.innerText = '-';
+        if (trainingCard) trainingCard.classList.remove('hidden');
+        if (trainingProgressState) trainingProgressState.classList.remove('hidden');
+        if (trainingSuccessState) trainingSuccessState.classList.add('hidden');
+        if (trainProgressPct) trainProgressPct.innerText = '0%';
+        if (trainProgressBar) trainProgressBar.style.width = '0%';
+        if (trainEpochVal) trainEpochVal.innerText = '0 / 50';
+        if (trainLossVal) trainLossVal.innerText = '-';
 
-        trainBtn.innerText = "Training...";
-        trainBtn.disabled = true;
+        if (trainBtn) {
+            trainBtn.innerText = "Training...";
+            trainBtn.disabled = true;
+        }
         const labelMap = Object.fromEntries(labels.map((l, i) => [l, i]));
         
         const xs = tf.tensor2d(dataset.map(d => d.data));
@@ -373,11 +375,14 @@
         xs.dispose();
         ys.dispose();
         
-        document.getElementById('statusVal').innerText = "DONE";
-        trainBtn.innerText = "Train Model (TF.js)";
-        trainBtn.disabled = false;
+        const statusValEl = document.getElementById('statusVal');
+        if (statusValEl) statusValEl.innerText = "DONE";
+        if (trainBtn) {
+            trainBtn.innerText = "Train Model (TF.js)";
+            trainBtn.disabled = false;
+        }
         
-        // Save model to browser indexingDB
+        // Save model to browser indexedDB
         await model.save('indexeddb://signbridge-model');
         localStorage.setItem('signbridge-labels', JSON.stringify(labels));
 
@@ -390,7 +395,6 @@
                 const numFeatures = classSamples[0].length;
                 const centroid = new Array(numFeatures).fill(0);
                 
-                // Calculate average (mean) landmark coordinates
                 classSamples.forEach(sample => {
                     for (let i = 0; i < numFeatures; i++) {
                         centroid[i] += sample[i];
@@ -401,7 +405,6 @@
                 }
                 centroids[label] = centroid;
 
-                // Find maximum distance of any sample from the centroid
                 let maxD = 0;
                 classSamples.forEach(sample => {
                     let dist = 0;
@@ -418,58 +421,67 @@
         localStorage.setItem('signbridge-max-distances', JSON.stringify(maxDistances));
 
         // Transition training progress to success card state
-        trainingProgressState.classList.add('hidden');
-        trainingSuccessState.classList.remove('hidden');
+        if (trainingProgressState) trainingProgressState.classList.add('hidden');
+        if (trainingSuccessState) trainingSuccessState.classList.remove('hidden');
         
-        // Display what kind of words are related to hand sign in the data
         const trainedSignsList = document.getElementById('trainedSignsList');
-        trainedSignsList.innerHTML = labels.map(l => `
-            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-xl border border-emerald-200">
-                ${l}
-            </span>
-        `).join('');
+        if (trainedSignsList) {
+            trainedSignsList.innerHTML = labels.map(l => `
+                <span class="text-xs bg-[#14CD69]/20 text-[#14CD69] px-2.5 py-1 rounded-xl border border-[#14CD69]/30">
+                    ${l}
+                </span>
+            `).join('');
+        }
         
-        // Custom message logic
         const customMessageInput = document.getElementById('customMessageInput');
         const customSuccessDisplay = document.getElementById('customSuccessDisplay');
         const defaultMsg = `Custom model active! Recognized words: ${labels.filter(l => l !== 'NEUTRAL' && l !== 'REST').join(', ') || labels.join(', ')}`;
         
-        customMessageInput.value = defaultMsg;
-        customSuccessDisplay.innerText = defaultMsg;
+        if (customMessageInput) customMessageInput.value = defaultMsg;
+        if (customSuccessDisplay) customSuccessDisplay.innerText = defaultMsg;
         localStorage.setItem('signbridge-custom-message', defaultMsg);
         
-        customMessageInput.oninput = () => {
-            const val = customMessageInput.value.trim() || defaultMsg;
-            customSuccessDisplay.innerText = val;
-            localStorage.setItem('signbridge-custom-message', val);
-        };
+        if (customMessageInput) {
+            customMessageInput.oninput = () => {
+                const val = customMessageInput.value.trim() || defaultMsg;
+                if (customSuccessDisplay) customSuccessDisplay.innerText = val;
+                localStorage.setItem('signbridge-custom-message', val);
+            };
+        }
     };
 
     // Clean dataset event listener
-    document.getElementById('clearBtn').onclick = () => {
-        if (confirm("Are you sure you want to clear the entire dataset?")) {
-            dataset = [];
-            localStorage.removeItem('signbridge-dataset');
-            updateStats();
-            updateLabelList();
-            document.getElementById('trainingCard').classList.add('hidden');
-        }
-    };
+    const clearBtnEl = document.getElementById('clearBtn');
+    if (clearBtnEl) {
+        clearBtnEl.onclick = () => {
+            if (confirm("Are you sure you want to clear the entire dataset?")) {
+                dataset = [];
+                localStorage.removeItem('signbridge-dataset');
+                updateStats();
+                updateLabelList();
+                const card = document.getElementById('trainingCard');
+                if (card) card.classList.add('hidden');
+            }
+        };
+    }
 
     // Export dataset event listener
-    document.getElementById('exportBtn').onclick = () => {
-        if (dataset.length === 0) {
-            alert("No data collected yet to export!");
-            return;
-        }
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataset, null, 2));
-        const downloadAnchor = document.createElement('a');
-        downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute("download", `signbridge_dataset_${Date.now()}.json`);
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
-    };
+    const exportBtnEl = document.getElementById('exportBtn');
+    if (exportBtnEl) {
+        exportBtnEl.onclick = () => {
+            if (dataset.length === 0) {
+                alert("No data collected yet to export!");
+                return;
+            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataset, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `signbridge_dataset_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        };
+    }
 
     setupAI();
     updateStats();
